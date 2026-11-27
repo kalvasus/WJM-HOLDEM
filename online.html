@@ -114,14 +114,14 @@ button{font-family:inherit;}
   overflow:hidden; text-overflow:ellipsis;
 }
 .card{
-  width:44px; height:62px; border-radius:6px; background:#f7f5ee; color:#222;
-  display:flex; flex-direction:column; justify-content:space-between; padding:4px 5px; font-weight:700;
+  width:54px; height:76px; border-radius:7px; background:#f7f5ee; color:#222;
+  display:flex; flex-direction:column; justify-content:space-between; padding:5px 6px; font-weight:700;
   box-shadow:0 3px 8px rgba(0,0,0,.45); animation:dealIn .25s ease-out;
 }
 @keyframes dealIn{from{transform:translateY(-12px) scale(.86); opacity:0;} to{transform:none; opacity:1;}}
 @media (prefers-reduced-motion: reduce){ .card{animation:none;} }
-.card .rk{font-size:15px; line-height:1;}
-.card .st{font-size:16px; line-height:1; align-self:flex-end;}
+.card .rk{font-size:19px; line-height:1;}
+.card .st{font-size:20px; line-height:1; align-self:flex-end;}
 .card.red{color:#c62b2b;}
 .card.back{background:repeating-linear-gradient(135deg,#2c4a8a 0 6px,#233b6e 6px 12px); border:3px solid #f0ede4;}
 .card.sm{width:30px; height:44px; padding:3px 4px; border-radius:5px;}
@@ -129,9 +129,9 @@ button{font-family:inherit;}
 .card.win{outline:3px solid var(--gold); box-shadow:0 0 14px rgba(232,182,76,.8);}
 .card.dead{filter:brightness(.55);}
 .seat{position:absolute; width:104px; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:3px; z-index:5;}
-.seat.me{width:150px;}
+.seat.me{width:176px;}
 .seat .cards{display:flex; gap:4px; min-height:46px;}
-.seat.me .cards{min-height:64px;}
+.seat.me .cards{min-height:82px;}
 .seat .plate{
   width:100%; background:var(--panel); border:1px solid rgba(255,255,255,.12); border-radius:10px;
   padding:5px 9px 6px; text-align:center; position:relative; box-shadow:0 4px 12px rgba(0,0,0,.4);
@@ -171,6 +171,13 @@ button{font-family:inherit;}
 }
 #actionMsg{text-align:center; font-size:12.5px; color:var(--dim); min-height:16px;}
 #actionMsg b{color:var(--text);}
+#helpBar{
+  text-align:center; font-size:12.5px; line-height:1.55; color:var(--text);
+  background:rgba(232,182,76,.08); border:1px solid rgba(232,182,76,.28); border-radius:10px;
+  padding:6px 10px; margin:0 auto; max-width:560px; width:100%;
+}
+#helpBar b{color:var(--gold);}
+#helpBar .hm{color:var(--dim); font-size:11px;}
 #raiseCtl{display:none; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap;}
 #raiseCtl.show{display:flex;}
 .qbtn{background:var(--panel2); border:1px solid rgba(255,255,255,.15); color:var(--text); font-size:12px; padding:8px 0; flex:1 1 21%; max-width:110px; border-radius:8px; cursor:pointer;}
@@ -222,12 +229,13 @@ button{font-family:inherit;}
 #overlay .lbox{text-align:center;}
 @media (orientation:portrait) and (max-width:620px){
   #table{top:42%; width:min(74%,340px); height:72%; aspect-ratio:auto;}
-  #board{top:42%; gap:4px; width:228px; flex-wrap:wrap; justify-content:center;}
-  #board .card{width:38px; height:54px;}
+  #board{top:42%; gap:4px; width:264px; flex-wrap:wrap; justify-content:center;}
+  #board .card{width:46px; height:64px;}
+  #board .card .rk{font-size:16px;} #board .card .st{font-size:17px;}
   #potArea{top:56%;}
   #stateMsg{top:8%; font-size:11px;}
   .seat{width:92px;}
-  .seat.me{width:140px;}
+  .seat.me{width:164px;}
   .card.sm{width:26px; height:38px;}
 }
 </style>
@@ -244,7 +252,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v5</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v6</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -299,6 +307,7 @@ button{font-family:inherit;}
   </div>
 </div>
 <div id="actionBar" class="hiddenv">
+  <div id="helpBar" class="hiddenv"></div>
   <div id="actionMsg"></div>
   <div id="raiseCtl">
     <button class="qbtn" data-q="min">최소</button>
@@ -388,7 +397,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v5';
+const VER='v6';
 /* STUN + TURN(중계) — 모바일 통신사 NAT에서도 연결되도록
  * 연결이 계속 안 되면: https://dashboard.metered.ca/signup 에서 무료 가입 후
  * 아래 두 값을 채우면 전용 TURN 중계 서버가 자동 적용됨 (월 20GB 무료) */
@@ -1020,6 +1029,69 @@ function updateRaiseLabel(){
   $('btnRaise').textContent = v>=stackTo ? '올인 '+fmt(v) : (st.currentBet===0?'벳 '+fmt(v):'레이즈 '+fmt(v));
 }
 function hideActs(){ $('btnRow').classList.remove('show'); $('raiseCtl').classList.remove('show'); }
+
+/* ==================== 핸드 분석 도우미 (승률·조언) ==================== */
+function calcEquity(hole, board, opps, iters){
+  const used=new Set(hole.concat(board).map(c=>c.r+'_'+c.s));
+  const base=makeDeck().filter(c=>!used.has(c.r+'_'+c.s));
+  let win=0, tie=0;
+  for(let i=0;i<iters;i++){
+    const d=shuffle(base.slice());
+    let k=5-board.length;
+    const fullBoard=board.concat(d.slice(0,k));
+    const mine=evaluate7(hole.concat(fullBoard));
+    let best=-1;
+    for(let o=0;o<opps;o++){ const s=evaluate7(d.slice(k,k+2).concat(fullBoard)); k+=2; if(s>best)best=s; }
+    if(mine>best) win++; else if(mine===best) tie++;
+  }
+  return (win+tie*0.5)/iters;
+}
+function preDesc(){
+  const [a,b]=myHole;
+  if(a.r===b.r) return '포켓 '+RANK_STR[a.r];
+  const hi=a.r>b.r?a:b, lo=a.r>b.r?b:a;
+  return RANK_STR[hi.r]+'·'+RANK_STR[lo.r]+(a.s===b.s?' 수티드':' 오프수트');
+}
+let helpKey='';
+function updateHelper(){
+  const el=$('helpBar');
+  const p=st && seatOf(myPid);
+  const ok = st && st.status==='playing' && p && p.inHand && !p.folded && myHoleHand===st.handNo && myHole.length===2;
+  el.classList.toggle('hiddenv', !ok);
+  if(!ok){ helpKey=''; return; }
+  const opps=st.seats.filter(q=>q.inHand && !q.folded && q.uid!==myPid).length;
+  const myTurn=st.turnUid===myPid;
+  const toCall=Math.max(0, st.currentBet-(p.bet||0));
+  const key=[st.handNo, st.board.length, opps, myTurn?toCall:'-', st.pot].join('|');
+  if (helpKey===key) return;
+  helpKey=key;
+  el.innerHTML='🧮 승률 계산 중…';
+  setTimeout(()=>{
+    if (helpKey!==key) return;
+    const nOpp=Math.max(1,opps);
+    const eq=calcEquity(myHole, st.board, nOpp, 400);
+    const eqPct=Math.round(eq*100);
+    const nm = st.board.length ? handName(evaluate7(myHole.concat(st.board))) : preDesc();
+    let html=`<b>${nm}</b> · 승률 <b>${eqPct}%</b> <span class="hm">(상대 ${nOpp}명 기준)</span>`;
+    if (myTurn){
+      let adv;
+      if (toCall<=0){
+        adv = eq>0.60 ? '베팅/레이즈 추천 — 지금 앞서고 있을 확률이 높아요'
+            : eq>0.45 ? '체크 무난, 가벼운 벳도 가능 — 반반 싸움이에요'
+            : '체크 추천 — 공짜로 다음 카드를 보세요';
+      } else {
+        const potNow=st.pot + st.seats.reduce((s,q)=>s+(q.bet||0),0);
+        const need=toCall/(potNow+toCall), needPct=Math.round(need*100);
+        adv = (eq>=need+0.15 && eq>=0.55) ? `레이즈 고려 — 승률 ${eqPct}%가 필요 승률 ${needPct}%보다 크게 높아요`
+            : eq>=need      ? `콜 괜찮아요 — 승률 ${eqPct}% ≥ 필요 승률 ${needPct}%`
+            : eq>=need-0.04 ? `아슬아슬해요 — 승률 ${eqPct}% vs 필요 ${needPct}%, 상대 성향 보고 결정`
+            : `폴드 추천 — 승률 ${eqPct}%로는 콜 비용(필요 승률 ${needPct}%)이 안 나와요`;
+      }
+      html+=`<br>💡 ${adv}`;
+    }
+    if (helpKey===key) el.innerHTML=html;
+  }, 30);
+}
 function renderActions(){
   const p=seatOf(myPid);
   const myTurn=st.status==='playing' && st.turnUid===myPid && p && !p.folded;
@@ -1141,6 +1213,7 @@ function renderTable(){
   $('logBody').innerHTML=(st.log||[]).map(esc).join('<br>');
   $('logBody').scrollTop=1e9;
   renderActions();
+  updateHelper();
   if (st.status==='ended' && st.result && st.result.text!==lastNotice){
     lastNotice=st.result.text; toast(st.result.text,4000);
   }
