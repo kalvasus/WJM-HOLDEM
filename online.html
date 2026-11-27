@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>홀덤 라운지 — 친구와 온라인</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
@@ -15,7 +17,9 @@
 *{box-sizing:border-box; margin:0; padding:0;}
 html,body{height:100%;}
 body{
-  background:radial-gradient(1100px 650px at 50% 18%, #1b2230 0%, var(--bg) 62%);
+  background:
+    radial-gradient(900px 450px at 50% -8%, rgba(232,182,76,.09), transparent 60%),
+    radial-gradient(1100px 650px at 50% 18%, #1b2230 0%, var(--bg) 62%);
   color:var(--text); font-family:'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   display:flex; flex-direction:column; overflow:hidden; touch-action:manipulation;
   -webkit-user-select:none; user-select:none;
@@ -27,8 +31,12 @@ button{font-family:inherit;}
   padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
   background:rgba(0,0,0,.25); border-bottom:1px solid rgba(255,255,255,.06); flex:0 0 auto; z-index:30;
 }
-#topbar h1{font-size:15px; font-weight:700; letter-spacing:.4px;}
-#topbar h1 .sp{color:var(--gold);}
+#topbar h1{
+  font-size:15px; font-weight:800; letter-spacing:1.5px;
+  font-family:'Playfair Display','Segoe UI',serif;
+  background:linear-gradient(180deg,#f6dc96,#c08c1e); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+#topbar h1 .sp{color:var(--gold); -webkit-text-fill-color:var(--gold);}
 #roomBadge{
   font-size:12px; color:var(--gold); font-weight:700; background:rgba(232,182,76,.12);
   border:1px solid rgba(232,182,76,.4); padding:3px 10px; border-radius:12px; letter-spacing:1px;
@@ -61,6 +69,11 @@ button{font-family:inherit;}
 .abtn{
   width:100%; padding:13px 16px; border-radius:11px; border:none; cursor:pointer;
   font-size:15px; font-weight:800; color:#fff; letter-spacing:.4px; box-shadow:0 4px 12px rgba(0,0,0,.3);
+  position:relative; overflow:hidden;
+}
+.abtn::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:46%; pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0));
 }
 .abtn:active{transform:translateY(1px);}
 .abtn:disabled{opacity:.4; cursor:default;}
@@ -101,7 +114,12 @@ button{font-family:inherit;}
   box-shadow:0 0 0 12px var(--rail), 0 0 0 14px var(--rail-dark), 0 30px 70px rgba(0,0,0,.65),
     inset 0 14px 30px rgba(255,255,255,.07), inset 0 -22px 45px rgba(0,0,0,.5), inset 0 0 55px rgba(0,0,0,.3);
 }
-#table::before{content:""; position:absolute; inset:9%; border-radius:50%/50%; border:2px solid rgba(255,255,255,.1);}
+#table::before{content:""; position:absolute; inset:9%; border-radius:50%/50%; border:2px solid rgba(232,182,76,.18); box-shadow:0 0 24px rgba(232,182,76,.08) inset;}
+#table::after{
+  content:"♠ HOLDEM LOUNGE ♠"; position:absolute; left:50%; top:63%; transform:translate(-50%,-50%);
+  font-family:'Playfair Display',serif; font-size:13px; letter-spacing:4px; color:rgba(255,255,255,.1);
+  white-space:nowrap; pointer-events:none;
+}
 #board{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); display:flex; gap:6px; min-height:64px; align-items:center;}
 #potArea{position:absolute; left:50%; top:63%; transform:translate(-50%,-50%);}
 #potChip{
@@ -126,7 +144,32 @@ button{font-family:inherit;}
 .card .rk{font-size:19px; line-height:1;}
 .card .st{font-size:20px; line-height:1; align-self:flex-end;}
 .card.red{color:#c62b2b;}
-.card.back{background:repeating-linear-gradient(135deg,#2c4a8a 0 6px,#233b6e 6px 12px); border:3px solid #f0ede4;}
+.card.back{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(232,182,76,.16), transparent 62%),
+    repeating-linear-gradient(45deg, rgba(232,182,76,.3) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(-45deg, rgba(232,182,76,.3) 0 1.5px, transparent 1.5px 7px),
+    linear-gradient(160deg,#202c55,#141c38);
+  border:2px solid #e9d9a8; position:relative;
+}
+.card.back::after{
+  content:"♠"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:rgba(232,182,76,.85); font-size:18px; text-shadow:0 0 8px rgba(232,182,76,.55);
+}
+/* 카드 중앙 아트 */
+.card{position:relative;}
+.card .ctr{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+.card .ctr.pip{font-size:24px; opacity:.9; text-shadow:0 1px 1px rgba(0,0,0,.18);}
+.card .ctr.ace{font-size:34px; text-shadow:0 0 10px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.3);}
+.card .ctr.face i{
+  font-style:normal; width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:21px; line-height:1;
+  border:4px double currentColor; box-shadow:0 0 0 2px rgba(232,182,76,.4), inset 0 0 8px rgba(0,0,0,.12);
+  background:radial-gradient(circle at 50% 36%, rgba(255,255,255,.65), rgba(255,255,255,0) 70%);
+}
+.card.sm .ctr.pip{font-size:14px;}
+.card.sm .ctr.ace{font-size:19px;}
+.card.sm .ctr.face i{width:20px; height:20px; font-size:12px; border-width:3px; box-shadow:0 0 0 1px rgba(232,182,76,.4);}
 .card.sm{width:30px; height:44px; padding:3px 4px; border-radius:5px;}
 .card.sm .rk{font-size:12px;} .card.sm .st{font-size:13px;}
 .card.win{outline:3px solid var(--gold); box-shadow:0 0 14px rgba(232,182,76,.8);}
@@ -168,7 +211,7 @@ button{font-family:inherit;}
 .seat .timer.show{display:block;}
 .seat .timer i{display:block; height:100%; background:var(--gold); width:100%;}
 #actionBar{
-  flex:0 0 auto; display:flex; flex-direction:column; gap:7px; z-index:20;
+  flex:0 0 auto; display:flex; flex-direction:column; gap:7px; z-index:20; position:relative;
   background:rgba(0,0,0,.35); border-top:1px solid rgba(255,255,255,.07); min-height:84px; justify-content:center;
   padding:8px max(16px, env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
 }
@@ -178,19 +221,32 @@ button{font-family:inherit;}
   text-align:center; font-size:12.5px; line-height:1.55; color:var(--text);
   background:rgba(232,182,76,.08); border:1px solid rgba(232,182,76,.28); border-radius:10px;
   padding:6px 10px; margin:0 auto; max-width:560px; width:100%;
+  min-height:53px; display:flex; flex-direction:column; justify-content:center;
 }
+#helpBar .hb-in{display:block;}
+/* 도움말이 꺼져도 자리를 차지해서 아래 UI가 밀리지 않게 */
+#helpBar.hiddenv{display:flex!important; visibility:hidden;}
 #helpBar b{color:var(--gold);}
 #helpBar .hm{color:var(--dim); font-size:11px;}
-#raiseCtl{display:none; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap;}
-#raiseCtl.show{display:flex;}
+#raiseCtl{display:flex; visibility:hidden; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap;}
+#raiseCtl.show{visibility:visible;}
 .qbtn{background:var(--panel2); border:1px solid rgba(255,255,255,.15); color:var(--text); font-size:12px; padding:8px 0; flex:1 1 21%; max-width:110px; border-radius:8px; cursor:pointer;}
 #raiseSlider{width:calc(100% - 128px); max-width:330px; height:34px; accent-color:var(--gold);}
-#raiseAmt{font-size:13px; font-weight:800; color:var(--gold); min-width:92px; text-align:center; background:rgba(0,0,0,.4); padding:5px 8px; border-radius:8px; font-variant-numeric:tabular-nums;}
-#btnRow{display:none; gap:8px; justify-content:center;}
-#btnRow.show{display:flex;}
+#raiseAmt{
+  font-size:13px; font-weight:800; color:var(--gold); width:92px; text-align:center;
+  background:rgba(0,0,0,.4); padding:5px 8px; border-radius:8px; font-variant-numeric:tabular-nums;
+  border:1px solid rgba(232,182,76,.45); outline:none; -moz-appearance:textfield; appearance:textfield;
+}
+#raiseAmt:focus{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,182,76,.25);}
+#raiseAmt::-webkit-outer-spin-button,#raiseAmt::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+#btnRow{display:flex; visibility:hidden; gap:8px; justify-content:center;}
+#btnRow.show{visibility:visible;}
 #btnRow .abtn{flex:1; max-width:220px; padding:13px 6px;}
 #hostRow{display:none; gap:8px; justify-content:center;}
-#hostRow.show{display:flex;}
+#hostRow.show{
+  display:flex; position:absolute; left:16px; right:16px; z-index:3;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
 #hostRow .abtn{flex:0 1 260px;}
 #logPanel{
   position:absolute; right:0; top:0; bottom:0; width:min(80vw,300px); background:rgba(16,19,26,.95);
@@ -214,7 +270,7 @@ button{font-family:inherit;}
 .sd-trophy{font-size:46px; text-align:center; line-height:1.1; animation:sdTro .9s ease-in-out infinite alternate;}
 @keyframes sdTro{from{transform:scale(1) rotate(-4deg);} to{transform:scale(1.16) rotate(4deg);}}
 @media (prefers-reduced-motion: reduce){ #sdBanner.show,.sd-trophy{animation:none;} }
-.sd-win{font-size:26px; font-weight:900; color:var(--gold); text-align:center; line-height:1.25; text-shadow:0 0 20px rgba(232,182,76,.65);}
+.sd-win{font-size:26px; font-weight:800; color:var(--gold); text-align:center; line-height:1.25; text-shadow:0 0 20px rgba(232,182,76,.65); font-family:'Playfair Display','Segoe UI',serif; letter-spacing:1px;}
 .sd-handnm{font-size:16px; font-weight:800; color:#fff; text-align:center;}
 .sd-pot{font-size:14.5px; color:#ffe9a8; text-align:center; font-weight:700;}
 #sdBanner .t{font-size:11px; color:var(--dim); text-align:center;}
@@ -250,7 +306,15 @@ button{font-family:inherit;}
   .seat .cards{min-height:60px;}
   .seat.me .cards{min-height:108px;}
   #board{gap:8px;}
-  #potArea{top:66%;}
+  #potArea{top:68%;}
+  .card .ctr.pip{font-size:32px;}
+  .card .ctr.ace{font-size:46px;}
+  .card .ctr.face i{width:48px; height:48px; font-size:28px; border-width:5px;}
+  .card.sm .ctr.pip{font-size:18px;}
+  .card.sm .ctr.ace{font-size:24px;}
+  .card.sm .ctr.face i{width:26px; height:26px; font-size:15px;}
+  .card.back::after{font-size:26px;}
+  #table::after{font-size:17px; letter-spacing:6px;}
   #potChip{font-size:17px; padding:6px 17px;}
   .cstack{width:30px;}
   .c3d{width:30px; height:19px;}
@@ -258,18 +322,18 @@ button{font-family:inherit;}
   #topbar h1{font-size:20px;}
   .tbtn{font-size:14px; padding:9px 15px;}
   #roomBadge{font-size:14px;}
-  #stateMsg{font-size:16px; padding:7px 20px;}
+  #stateMsg{font-size:15px; padding:7px 20px; top:57%;}
   .seat .plate{padding:7px 12px 8px; border-radius:12px;}
   .seat .nm{font-size:15px;}
   .seat .ch{font-size:14px;}
   .seat .status{font-size:12px; padding:3px 10px; top:-12px;}
-  #helpBar{font-size:15.5px; max-width:760px; padding:9px 14px;}
+  #helpBar{font-size:15.5px; max-width:760px; padding:9px 14px; min-height:68px;}
   #actionMsg{font-size:15px;}
   #actionBar{gap:9px; min-height:106px;}
   .abtn{font-size:17px;}
   #btnRow .abtn{max-width:280px; padding:15px 8px;}
   .qbtn{font-size:14px; padding:10px 0; max-width:132px;}
-  #raiseAmt{font-size:16px; min-width:108px;}
+  #raiseAmt{font-size:16px; width:112px;}
   .mcard{font-size:15px; padding:2px 6px;}
   #toast{font-size:19px;}
   .sd-trophy{font-size:60px;}
@@ -294,7 +358,7 @@ button{font-family:inherit;}
   padding:12px 10px; display:none; pointer-events:none; max-height:96%; overflow:hidden;
 }
 @media (min-width:1150px){ #rankPanel{display:block;} }
-.rp-title{font-size:12px; color:var(--dim); font-weight:700; margin-bottom:7px; text-align:center; letter-spacing:1px;}
+.rp-title{font-size:12px; color:var(--gold); font-weight:700; margin-bottom:7px; text-align:center; letter-spacing:2px; font-family:'Playfair Display','Segoe UI',serif;}
 .rp-row{display:flex; flex-direction:column; gap:3px; padding:5px 8px; border-radius:9px;}
 .rp-row .rp-nm{font-size:12.5px; font-weight:700; color:var(--text); line-height:1.2;}
 .rp-cards{display:flex; gap:3px;}
@@ -358,7 +422,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v11</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v14</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -422,7 +486,7 @@ button{font-family:inherit;}
     <button class="qbtn" data-q="pot">팟</button>
     <button class="qbtn" data-q="allin">올인</button>
     <input type="range" id="raiseSlider" min="0" max="100" value="0" aria-label="레이즈 금액">
-    <span id="raiseAmt"></span>
+    <input type="number" id="raiseAmt" inputmode="numeric" step="10" aria-label="레이즈 금액 직접 입력">
   </div>
   <div id="btnRow">
     <button class="abtn red" id="btnFold">폴드</button>
@@ -504,7 +568,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v11';
+const VER='v14';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -534,7 +598,11 @@ function cardEl(c, sm, extra){
   if(!c){ d.className='card back'+(sm?' sm':''); return d; }
   const red = c.s===1||c.s===2;
   d.className='card'+(sm?' sm':'')+(red?' red':'')+(extra?' '+extra:'');
-  d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span><span class="st">${SUITS[c.s]}</span>`;
+  const FACE={11:'⚜︎',12:'♛',13:'♚'}; /* J⚜ Q♛ K♚ */
+  const ctr = c.r===14 ? `<span class="ctr ace">${SUITS[c.s]}</span>`
+    : FACE[c.r] ? `<span class="ctr face"><i>${FACE[c.r]}</i></span>`
+    : `<span class="ctr pip">${SUITS[c.s]}</span>`;
+  d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span>${ctr}<span class="st">${SUITS[c.s]}</span>`;
   return d;
 }
 const mini = c => `<span class="mcard${(c.s===1||c.s===2)?' r':''}">${RANK_STR[c.r]}${SUITS[c.s]}</span>`;
@@ -1083,8 +1151,25 @@ async function sendAct(act){
 }
 $('btnFold').onclick=()=>sendAct({type:'fold'});
 $('btnCall').onclick=()=>sendAct({type:'call'});
-$('btnRaise').onclick=()=>sendAct({type:'raise', to:+$('raiseSlider').value});
+$('btnRaise').onclick=()=>{
+  const s=$('raiseSlider');
+  let v=+$('raiseAmt').value||+s.value;
+  v=Math.max(+s.min, Math.min(+s.max, v));
+  sendAct({type:'raise', to:v});
+};
 $('raiseSlider').oninput=updateRaiseLabel;
+/* 직접 타이핑 입력 */
+$('raiseAmt').oninput=()=>{
+  const s=$('raiseSlider');
+  s.value=Math.max(+s.min, Math.min(+s.max, +$('raiseAmt').value||0));
+  raiseBtnText();
+};
+$('raiseAmt').onchange=()=>{
+  const s=$('raiseSlider');
+  let v=Math.round((+$('raiseAmt').value||0)/10)*10;
+  v=Math.max(+s.min, Math.min(+s.max, v));
+  s.value=v; $('raiseAmt').value=v; raiseBtnText();
+};
 document.querySelectorAll('.qbtn').forEach(b=>{
   b.onclick=()=>{
     const p=seatOf(myPid); if(!p) return;
@@ -1101,11 +1186,14 @@ document.querySelectorAll('.qbtn').forEach(b=>{
     updateRaiseLabel();
   };
 });
-function updateRaiseLabel(){
+function raiseBtnText(){
   const p=seatOf(myPid); if(!p) return;
   const v=+$('raiseSlider').value, stackTo=p.bet+p.chips;
-  $('raiseAmt').textContent=fmt(v);
   $('btnRaise').textContent = v>=stackTo ? '올인 '+fmt(v) : (st.currentBet===0?'벳 '+fmt(v):'레이즈 '+fmt(v));
+}
+function updateRaiseLabel(){
+  $('raiseAmt').value=+$('raiseSlider').value;
+  raiseBtnText();
 }
 function hideActs(){ $('btnRow').classList.remove('show'); $('raiseCtl').classList.remove('show'); }
 
@@ -1209,7 +1297,7 @@ function updateHelper(){
   const key=[st.handNo, st.board.length, opps, myTurn?toCall:'-', st.pot].join('|');
   if (helpKey===key) return;
   helpKey=key;
-  el.innerHTML='🧮 승률 계산 중…';
+  el.innerHTML='<span class="hb-in">🧮 승률 계산 중…</span>';
   setTimeout(()=>{
     if (helpKey!==key) return;
     const nOpp=Math.max(1,opps);
@@ -1233,7 +1321,7 @@ function updateHelper(){
       }
       html+=`<br>💡 ${adv}`;
     }
-    if (helpKey===key) el.innerHTML=html;
+    if (helpKey===key) el.innerHTML='<span class="hb-in">'+html+'</span>';
   }, 30);
 }
 function renderActions(){
