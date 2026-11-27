@@ -170,6 +170,11 @@ button{font-family:inherit;}
 .card.sm .ctr.pip{font-size:14px;}
 .card.sm .ctr.ace{font-size:19px;}
 .card.sm .ctr.face i{width:20px; height:20px; font-size:12px; border-width:3px; box-shadow:0 0 0 1px rgba(232,182,76,.4);}
+/* 실제 카드 이미지가 전면을 덮음 (로드 실패 시 아래 CSS 카드가 보임) */
+.card .cimg, .rpc .cimg{
+  position:absolute; inset:0; width:100%; height:100%; border-radius:inherit;
+  object-fit:fill; background:#fff; pointer-events:none;
+}
 .card.sm{width:30px; height:44px; padding:3px 4px; border-radius:5px;}
 .card.sm .rk{font-size:12px;} .card.sm .st{font-size:13px;}
 .card.win{outline:3px solid var(--gold); box-shadow:0 0 14px rgba(232,182,76,.8);}
@@ -366,7 +371,9 @@ button{font-family:inherit;}
   width:30px; height:42px; background:#f7f5ee; border-radius:5px; color:#222;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   font-weight:800; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.45); flex:0 0 auto;
+  position:relative; overflow:hidden;
 }
+.rpc.dim .cimg{opacity:.45; filter:grayscale(.4);}
 .rpc b{font-size:12px; font-weight:800;}
 .rpc i{font-style:normal; font-size:12px;}
 .rpc.red{color:#c62b2b;}
@@ -408,6 +415,61 @@ button{font-family:inherit;}
   .seat.me{width:164px;}
   .card.sm{width:26px; height:38px;}
 }
+/* ================= v15 테마 개편: 딥 그린 포커룸 ================= */
+body{
+  background:
+    radial-gradient(900px 480px at 50% -8%, rgba(232,182,76,.10), transparent 60%),
+    radial-gradient(1200px 740px at 50% 24%, #143229 0%, #0b1d19 58%, #07130f 100%);
+}
+#topbar{background:rgba(6,17,13,.82); border-bottom:1px solid rgba(232,182,76,.14); backdrop-filter:blur(8px);}
+#table{
+  background:
+    radial-gradient(ellipse at 50% 36%, #39a06b 0%, #2a7d51 42%, #1d5c3a 74%, #164630 100%);
+  box-shadow:
+    0 0 0 12px #6b4a2c, 0 0 0 13px #8a6334, 0 0 0 16px #3d2a18,
+    0 34px 80px rgba(0,0,0,.7),
+    inset 0 16px 34px rgba(255,255,255,.08), inset 0 -26px 50px rgba(0,0,0,.55), inset 0 0 60px rgba(0,0,0,.3);
+}
+#table::before{border-color:rgba(232,182,76,.22);}
+.cslot{
+  width:54px; height:76px; border-radius:7px; flex:0 0 auto;
+  border:2px dashed rgba(255,255,255,.16); background:rgba(0,0,0,.14);
+}
+.seat .plate{
+  background:rgba(7,20,15,.66); backdrop-filter:blur(7px);
+  border:1px solid rgba(232,182,76,.2); border-radius:13px;
+  box-shadow:0 6px 16px rgba(0,0,0,.5);
+}
+.seat.turn .plate{border-color:var(--gold); animation:turnPulse 1.15s ease-in-out infinite;}
+@keyframes turnPulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(232,182,76,.5), 0 0 14px rgba(232,182,76,.3);}
+  50%{box-shadow:0 0 0 3px rgba(232,182,76,.95), 0 0 30px rgba(232,182,76,.6);}
+}
+@media (prefers-reduced-motion: reduce){ .seat.turn .plate{animation:none;} }
+.seat .plate .av{
+  position:absolute; left:-9px; top:-11px; width:26px; height:26px; border-radius:50%; z-index:2;
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#1c130a;
+  background:linear-gradient(135deg,#f3d27a,#c08c1e); border:2px solid rgba(0,0,0,.4);
+  box-shadow:0 2px 6px rgba(0,0,0,.55);
+}
+.lbox{background:rgba(8,22,17,.78); backdrop-filter:blur(10px); border:1px solid rgba(232,182,76,.16); box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.abtn{transition:transform .12s, filter .12s, box-shadow .12s;}
+.abtn:hover:not(:disabled){transform:translateY(-1px); filter:brightness(1.08); box-shadow:0 8px 20px rgba(0,0,0,.45);}
+.qbtn{transition:background .12s, border-color .12s;}
+.qbtn:hover{border-color:rgba(232,182,76,.5); background:rgba(232,182,76,.12);}
+#actionBar{background:rgba(5,14,11,.72); border-top:1px solid rgba(232,182,76,.12); backdrop-filter:blur(8px);}
+#helpBar{background:rgba(232,182,76,.07);}
+#rankPanel{background:rgba(6,17,13,.6); backdrop-filter:blur(7px); border-color:rgba(232,182,76,.16);}
+#stateMsg{background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.08);}
+#potChip{background:rgba(0,0,0,.5); backdrop-filter:blur(4px);}
+#sdBanner{background:rgba(6,15,12,.97);}
+@media (min-width:900px){
+  .cslot{width:72px; height:102px; border-radius:9px;}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .cslot{width:46px; height:64px;}
+  .seat .plate .av{width:21px; height:21px; font-size:11px; left:-7px; top:-9px;}
+}
 </style>
 </head>
 <body>
@@ -422,7 +484,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v14</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v15</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -568,7 +630,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v14';
+const VER='v15';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -598,14 +660,25 @@ function cardEl(c, sm, extra){
   if(!c){ d.className='card back'+(sm?' sm':''); return d; }
   const red = c.s===1||c.s===2;
   d.className='card'+(sm?' sm':'')+(red?' red':'')+(extra?' '+extra:'');
-  const FACE={11:'⚜︎',12:'♛',13:'♚'}; /* J⚜ Q♛ K♚ */
+  const FACE={11:'⚜︎',12:'♛',13:'♚'}; /* J⚜ Q♛ K♚ (이미지 로드 실패 시 대체) */
   const ctr = c.r===14 ? `<span class="ctr ace">${SUITS[c.s]}</span>`
     : FACE[c.r] ? `<span class="ctr face"><i>${FACE[c.r]}</i></span>`
     : `<span class="ctr pip">${SUITS[c.s]}</span>`;
-  d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span>${ctr}<span class="st">${SUITS[c.s]}</span>`;
+  d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span>${ctr}<span class="st">${SUITS[c.s]}</span>`
+    +`<img class="cimg" alt="" draggable="false" src="${cardImgURL(c)}" onerror="this.remove()">`;
   return d;
 }
 const mini = c => `<span class="mcard${(c.s===1||c.s===2)?' r':''}">${RANK_STR[c.r]}${SUITS[c.s]}</span>`;
+/* 실제 트럼프 카드 이미지 (deckofcardsapi.com) */
+const SUIT_CODE=['S','H','D','C'];
+const cardImgURL = c => 'https://deckofcardsapi.com/static/img/'
+  +(c.r===10?'0':c.r===14?'A':c.r===11?'J':c.r===12?'Q':c.r===13?'K':String(c.r))+SUIT_CODE[c.s]+'.png';
+let cardsPreloaded=false;
+function preloadCardImgs(){
+  if (cardsPreloaded) return; cardsPreloaded=true;
+  const vals=['A','2','3','4','5','6','7','8','9','0','J','Q','K'];
+  SUIT_CODE.forEach(s=>vals.forEach(v=>{ const i=new Image(); i.src='https://deckofcardsapi.com/static/img/'+v+s+'.png'; }));
+}
 function newCode(){
   const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const u=new Uint32Array(5); crypto.getRandomValues(u);
@@ -871,6 +944,7 @@ $('ovBtn').onclick=()=>{ location.hash=''; location.reload(); };
 
 /* ==================== 방 UI 공통 ==================== */
 function enterRoom(){
+  preloadCardImgs();
   try{ history.replaceState(null,'','#'+code); }catch{}
   $('roomBadge').textContent='방 '+code;
   $('roomBadge').classList.remove('hiddenv');
@@ -1275,7 +1349,11 @@ function catOf(score){ let s=score; for(let i=0;i<5;i++) s=Math.floor(s/15); ret
     const row=document.createElement('div');
     row.className='rp-row'; row.dataset.cat=cat;
     row.innerHTML=`<span class="rp-nm">${nm}</span><span class="rp-cards">${
-      cards.map(([r,s,core])=>`<span class="rpc${(s===1||s===2)?' red':''}${core?'':' dim'}"><b>${r}</b><i>${SUITS[s]}</i></span>`).join('')
+      cards.map(([r,s,core])=>{
+        const rv = r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:+r;
+        return `<span class="rpc${(s===1||s===2)?' red':''}${core?'':' dim'}"><b>${r}</b><i>${SUITS[s]}</i>`
+          +`<img class="cimg" alt="" src="${cardImgURL({r:rv,s})}" onerror="this.remove()"></span>`;
+      }).join('')
     }</span>`;
     panel.appendChild(row);
   });
@@ -1384,7 +1462,7 @@ function renderTable(){
     if (!el){
       el=document.createElement('div');
       el.innerHTML=`<div class="cards"></div><span class="betchip"><span class="dot"></span><span class="bv"></span></span>
-        <div class="plate"><div class="status"></div><div class="nm"></div><div class="ch"></div>
+        <div class="plate"><div class="av"></div><div class="status"></div><div class="nm"></div><div class="ch"></div>
         <div class="dbtn">D</div><span class="online"></span><div class="timer"><i></i></div></div>`;
       wrap.appendChild(el); seatEls[p.uid]=el;
     }
@@ -1392,6 +1470,7 @@ function renderTable(){
     el.className='seat'+(p.uid===myPid?' me':'')+(p.inHand&&p.folded?' folded':'')+(st.turnUid===p.uid&&st.status==='playing'?' turn':'');
     el.style.left=slot.x+'%'; el.style.top=slot.y+'%';
     el.querySelector('.nm').textContent=(p.uid===myPid?'🙂 ':'')+p.nick;
+    el.querySelector('.av').textContent=(p.nick||'?').trim().charAt(0).toUpperCase();
     el.querySelector('.ch').textContent=p.out?'탈락':fmt(p.chips);
     const bc=el.querySelector('.betchip');
     if (bc.dataset.b!==String(p.bet)){
@@ -1430,7 +1509,14 @@ function renderTable(){
   });
   const b=$('board');
   const bKey=(st.board||[]).map(c=>c.r+'_'+c.s).join(',')+'#'+st.handNo;
-  if (b.dataset.key!==bKey){ b.dataset.key=bKey; b.innerHTML=''; (st.board||[]).forEach(c=>b.appendChild(cardEl(c,false))); }
+  if (b.dataset.key!==bKey){
+    b.dataset.key=bKey; b.innerHTML='';
+    for(let i=0;i<5;i++){
+      const c=(st.board||[])[i];
+      if (c) b.appendChild(cardEl(c,false));
+      else { const slot=document.createElement('div'); slot.className='cslot'; b.appendChild(slot); }
+    }
+  }
   const potShow=(st.pot||0)+seats.reduce((s,p)=>s+(p.bet||0),0);
   const pc=$('potChip');
   if (pc.dataset.b!==String(potShow)){ pc.dataset.b=String(potShow); pc.innerHTML=chipsHTML(potShow)+`<span id="potVal">팟 ${fmt(potShow)}</span>`; }
