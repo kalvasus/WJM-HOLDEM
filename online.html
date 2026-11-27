@@ -252,7 +252,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v6</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v7</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -397,42 +397,14 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v6';
-/* STUN + TURN(중계) — 모바일 통신사 NAT에서도 연결되도록
- * 연결이 계속 안 되면: https://dashboard.metered.ca/signup 에서 무료 가입 후
- * 아래 두 값을 채우면 전용 TURN 중계 서버가 자동 적용됨 (월 20GB 무료) */
-const METERED_DOMAIN='';  // 예: 'myapp.metered.live'
-const METERED_KEY='';     // 대시보드의 API Key
+const VER='v7';
+/* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
-  { urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'] },
-  { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
-    username:'openrelayproject', credential:'openrelayproject' },
+  { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
+  { urls:['turn:standard.relay.metered.ca:80','turn:standard.relay.metered.ca:80?transport=tcp',
+          'turn:standard.relay.metered.ca:443','turns:standard.relay.metered.ca:443?transport=tcp'],
+    username:'f2db6214ec594fbc386235fd', credential:'J3OrmBeoshz7NMr6' },
 ]}};
-if (METERED_DOMAIN && METERED_KEY){
-  fetch('https://'+METERED_DOMAIN+'/api/v1/turn/credentials?apiKey='+encodeURIComponent(METERED_KEY))
-    .then(r=>r.json())
-    .then(ice=>{ if(Array.isArray(ice)&&ice.length) PEER_OPTS.config.iceServers=ice; })
-    .catch(()=>{});
-} else {
-  /* 가입 없이 쓰는 예비 중계 서버들 */
-  PEER_OPTS.config.iceServers.push({ urls:['turn:freestun.net:3478'], username:'free', credential:'free' });
-  /* openrelay staticauth: 공개 비밀키로 시간제한 인증을 직접 계산 (TURN REST 방식) */
-  (async ()=>{
-    try{
-      const secret='openrelayprojectsecret';
-      const username=String(Math.floor(Date.now()/1000)+12*3600);
-      const enc=new TextEncoder();
-      const key=await crypto.subtle.importKey('raw', enc.encode(secret), {name:'HMAC',hash:'SHA-1'}, false, ['sign']);
-      const sig=await crypto.subtle.sign('HMAC', key, enc.encode(username));
-      const credential=btoa(String.fromCharCode.apply(null, new Uint8Array(sig)));
-      PEER_OPTS.config.iceServers.push({
-        urls:['turn:staticauth.openrelay.metered.ca:80','turn:staticauth.openrelay.metered.ca:443',
-              'turn:staticauth.openrelay.metered.ca:443?transport=tcp'],
-        username, credential
-      });
-    }catch(e){}
-  })();
-}
 const TURN_MS=45000, NEXT_MS=7000;
 const CFG={startChips:10000, sb:50, bb:100};
 let peer=null, hostConn=null;      // 클라이언트: 방장과의 연결
