@@ -122,9 +122,21 @@ button{font-family:inherit;}
 }
 #board{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); display:flex; gap:6px; min-height:64px; align-items:center;}
 #potArea{position:absolute; left:50%; top:63%; transform:translate(-50%,-50%);}
+/* 팟: 테이블 위 칩 더미 */
 #potChip{
-  display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.45); padding:4px 13px;
-  border-radius:18px; font-size:13px; font-weight:700; color:var(--gold); border:1px solid rgba(232,182,76,.35);
+  display:inline-flex; flex-direction:column; align-items:center; gap:4px;
+  background:none; border:none; padding:0;
+}
+#potChip .chips{gap:2px;}
+#potChip .cstack:nth-child(1){transform:rotate(-7deg);}
+#potChip .cstack:nth-child(2){transform:rotate(5deg) translateY(1px);}
+#potChip .cstack:nth-child(3){transform:rotate(-3deg) translateY(-1px);}
+#potChip .cstack:nth-child(4){transform:rotate(9deg) translateY(2px);}
+#potChip .cstack:nth-child(5){transform:rotate(-10deg);}
+#potVal{
+  font-size:13px; font-weight:800; color:#ffe9a8;
+  text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.6);
+  background:rgba(0,0,0,.32); padding:2px 11px; border-radius:10px;
 }
 .dot{width:8px; height:8px; border-radius:50%; background:conic-gradient(#e8b64c,#b57f1e,#e8b64c); flex:0 0 auto;}
 #stateMsg{
@@ -170,6 +182,18 @@ button{font-family:inherit;}
 .card.sm .ctr.pip{font-size:14px;}
 .card.sm .ctr.ace{font-size:19px;}
 .card.sm .ctr.face i{width:20px; height:20px; font-size:12px; border-width:3px; box-shadow:0 0 0 1px rgba(232,182,76,.4);}
+/* 내 카드는 살짝 더 크게 */
+.seat.me .cards .card{width:60px; height:84px;}
+.seat.me .cards .card .rk{font-size:21px;}
+.seat.me .cards .card .st{font-size:22px;}
+@media (min-width:900px){
+  .seat.me{width:252px;}
+  .seat.me .cards{min-height:122px;}
+  .seat.me .cards .card{width:82px; height:116px;}
+  .seat.me .cards .card .rk{font-size:29px;}
+  .seat.me .cards .card .st{font-size:30px;}
+  .seat.me .cards .card .sbdg{width:23px; height:23px; font-size:15px;}
+}
 /* 4색 덱: ♠검정 ♥빨강 ♦파랑 ♣초록 — 무늬 구분용 */
 .card.s2{color:#2457c5;}
 .card.s3{color:#1e7e43;}
@@ -214,12 +238,17 @@ button{font-family:inherit;}
 .seat .status.show{display:block;}
 .seat .status.fold{color:var(--dim);} .seat .status.allin{color:#ffd76e; border-color:#ffd76e;} .seat .status.act{color:#bfe3ff;}
 .seat.folded{opacity:.45;}
+/* 베팅 칩: UI 틀 없이 펠트 위에 그대로 쌓이는 느낌 */
 .seat .betchip{
-  display:none; align-items:center; gap:4px; font-size:11px; font-weight:700; background:rgba(0,0,0,.5);
-  border:1px solid rgba(255,255,255,.2); padding:2px 8px; border-radius:11px; color:#ffe9a8;
-  font-variant-numeric:tabular-nums;
+  display:none; flex-direction:column; align-items:center; gap:2px;
+  background:none; border:none; padding:0; font-variant-numeric:tabular-nums;
 }
 .seat .betchip.show{display:inline-flex;}
+.seat .betchip .bv{
+  font-size:11.5px; font-weight:800; color:#ffe9a8;
+  text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.6);
+  background:rgba(0,0,0,.3); padding:1px 8px; border-radius:9px;
+}
 .dbtn{
   position:absolute; right:-8px; top:-8px; width:20px; height:20px; border-radius:50%; background:#f0ede4;
   color:#222; font-size:10px; font-weight:800; display:none; align-items:center; justify-content:center;
@@ -231,6 +260,17 @@ button{font-family:inherit;}
 .seat .timer{height:3px; border-radius:2px; background:rgba(255,255,255,.12); width:100%; margin-top:4px; overflow:hidden; display:none;}
 .seat .timer.show{display:block;}
 .seat .timer i{display:block; height:100%; background:var(--gold); width:100%;}
+/* 남은 시간 카운트다운 숫자 */
+.seat .tnum{
+  position:absolute; right:-11px; bottom:-13px; min-width:26px; height:26px; border-radius:13px; z-index:3;
+  background:rgba(0,0,0,.8); border:1.5px solid var(--gold); color:var(--gold);
+  font-size:13.5px; font-weight:800; display:none; align-items:center; justify-content:center; padding:0 5px;
+  font-variant-numeric:tabular-nums; box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.seat .tnum.show{display:inline-flex;}
+.seat .tnum.urgent{color:#ff6b5e; border-color:#ff6b5e; animation:tBlink .6s steps(2) infinite;}
+@keyframes tBlink{50%{opacity:.4;}}
+@media (prefers-reduced-motion: reduce){ .seat .tnum.urgent{animation:none;} }
 #actionBar{
   flex:0 0 auto; display:flex; flex-direction:column; gap:7px; z-index:20; position:relative;
   background:rgba(0,0,0,.35); border-top:1px solid rgba(255,255,255,.07); min-height:84px; justify-content:center;
@@ -301,6 +341,7 @@ button{font-family:inherit;}
 .sdrow.l{opacity:.6;}
 .sdrow .nm2{min-width:72px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .sdrow .hd{margin-left:auto; font-weight:600; white-space:nowrap;}
+.sdrow .fo{font-size:10.5px; color:#fff; background:rgba(214,78,78,.75); border-radius:7px; padding:1px 6px; vertical-align:middle;}
 .mcard{display:inline-block; background:#f7f5ee; color:#222; border-radius:4px; padding:1px 4px; font-weight:800; font-size:12px; margin-right:2px;}
 .mcard.r{color:#c62b2b;}
 #toast{
@@ -338,10 +379,10 @@ button{font-family:inherit;}
   #table::after{font-size:17px; letter-spacing:6px;}
   .sbdg{width:21px; height:21px; font-size:14px; top:4px; right:4px;}
   .card.sm .sbdg{width:15px; height:15px; font-size:10px;}
-  #potChip{font-size:17px; padding:6px 17px;}
+  #potVal{font-size:16px;}
   .cstack{width:30px;}
   .c3d{width:30px; height:19px;}
-  .seat .betchip{font-size:14px; padding:3px 10px;}
+  .seat .betchip .bv{font-size:13.5px;}
   #topbar h1{font-size:20px;}
   .tbtn{font-size:14px; padding:9px 15px;}
   #roomBadge{font-size:14px;}
@@ -375,6 +416,67 @@ button{font-family:inherit;}
   #lobbyNote{font-size:14px;}
   #waitSub{font-size:14px;}
 }
+/* ===== PC 사이드 패널 (리더보드·피드·통계·채팅) ===== */
+#sideL,#sideR{display:none; position:absolute; top:8px; bottom:8px; width:228px; z-index:15; flex-direction:column; gap:10px;}
+#sideL{left:10px;}
+#sideR{right:10px; width:252px;}
+@media (min-width:1150px){ #sideL,#sideR{display:flex;} #table{width:min(58%,840px);} }
+.spanel{
+  background:rgba(6,17,13,.68); backdrop-filter:blur(7px); border:1px solid rgba(232,182,76,.16);
+  border-radius:14px; padding:10px 11px; display:flex; flex-direction:column; min-height:0;
+}
+.spanel.grow{flex:1;}
+.sp-t{font-size:12.5px; font-weight:800; color:var(--gold); letter-spacing:1px; margin-bottom:7px; flex:0 0 auto;}
+.sp-b{font-size:12px; line-height:1.55; color:#c4ccd8; overflow-y:auto; min-height:0; flex:1;}
+/* 리더보드 */
+.lb-row{display:flex; align-items:center; gap:7px; padding:4px 6px; border-radius:8px; margin-bottom:2px;}
+.lb-row.me{background:rgba(232,182,76,.12);}
+.lb-row .rkn{width:17px; text-align:center; font-weight:800; color:var(--dim); flex:0 0 auto;}
+.lb-row .rkn.g{color:#ffd76e;}
+.lb-row .lnm{flex:1; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.lb-row .lch{font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums;}
+.lb-row .lw{font-size:10.5px; color:var(--dim); flex:0 0 auto;}
+.lb-row.dead .lnm,.lb-row.dead .lch{color:var(--dim); text-decoration:line-through;}
+/* 액션 피드 */
+#feedBody div{padding:2px 0; border-bottom:1px dashed rgba(255,255,255,.05);}
+/* 내 전적 */
+#statsBody{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.stt{background:rgba(0,0,0,.25); border-radius:9px; padding:6px 8px; text-align:center;}
+.stt .v{font-size:16px; font-weight:800; color:var(--text);}
+.stt .v.up{color:#5ecb84;} .stt .v.dn{color:#ff7b6b;}
+.stt .k{font-size:10px; color:var(--dim);}
+/* 채팅 */
+#chatBody .cmsg{padding:2px 0; word-break:break-all;}
+#chatBody .cmsg b{color:#9fd4ff; font-weight:700;}
+#chatBody .cmsg.me b{color:var(--gold);}
+#chatBody .cemo{font-size:22px; padding:1px 0;}
+#emojiRow{display:flex; gap:4px; margin:7px 0 6px; flex:0 0 auto;}
+#emojiRow button{
+  flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:8px;
+  font-size:16px; padding:4px 0; cursor:pointer; transition:background .12s, transform .12s;
+}
+#emojiRow button:hover{background:rgba(232,182,76,.18); transform:scale(1.12);}
+#chatInRow{display:flex; gap:6px; flex:0 0 auto;}
+#chatIn{
+  flex:1; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.15); border-radius:9px;
+  color:var(--text); font-size:12.5px; padding:7px 10px; outline:none; min-width:0;
+}
+#chatIn:focus{border-color:rgba(232,182,76,.5);}
+#chatSend{
+  background:linear-gradient(#e8b64c,#c08c1e); color:#2d2005; border:none; border-radius:9px;
+  font-size:12.5px; font-weight:800; padding:0 13px; cursor:pointer;
+}
+/* 테이블 위 떠오르는 이모지 */
+.flyemo{
+  position:absolute; z-index:34; font-size:40px; pointer-events:none;
+  animation:emoUp 2.1s ease-out forwards; text-shadow:0 3px 10px rgba(0,0,0,.5);
+}
+@keyframes emoUp{
+  0%{transform:translateY(0) scale(.6); opacity:0;}
+  15%{opacity:1; transform:translateY(-14px) scale(1.25);}
+  100%{transform:translateY(-130px) scale(1); opacity:0;}
+}
+
 /* ===== 블라인드 상승 설정 (방장) ===== */
 #blindOpt{margin:4px 0 12px; text-align:left;}
 .bo-t{font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:7px;}
@@ -496,7 +598,6 @@ body{
 #actionBar{background:rgba(5,14,11,.72); border-top:1px solid rgba(232,182,76,.12); backdrop-filter:blur(8px);}
 #helpBar{background:rgba(232,182,76,.07);}
 #stateMsg{background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.08);}
-#potChip{background:rgba(0,0,0,.5); backdrop-filter:blur(4px);}
 #sdBanner{background:rgba(6,15,12,.97);}
 @media (min-width:900px){
   .cslot{width:72px; height:102px; border-radius:9px;}
@@ -521,7 +622,7 @@ body{
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v18</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v22</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -576,6 +677,19 @@ body{
       <div id="potArea"><span id="potChip"><span class="dot"></span><span id="potVal">팟 0</span></span></div>
     </div>
     <div id="seats"></div>
+    <div id="sideL">
+      <div class="spanel" id="lbBox"><div class="sp-t">🏆 칩 리더보드</div><div class="sp-b" id="lbBody"></div></div>
+      <div class="spanel grow" id="feedBox"><div class="sp-t">⚡ 실시간 액션</div><div class="sp-b" id="feedBody"></div></div>
+    </div>
+    <div id="sideR">
+      <div class="spanel" id="statsBox"><div class="sp-t">📊 내 전적</div><div class="sp-b" id="statsBody"></div></div>
+      <div class="spanel grow" id="chatBox">
+        <div class="sp-t">💬 채팅</div>
+        <div class="sp-b" id="chatBody"></div>
+        <div id="emojiRow"></div>
+        <div id="chatInRow"><input id="chatIn" maxlength="120" placeholder="메시지 입력…"><button id="chatSend">전송</button></div>
+      </div>
+    </div>
     <div id="sdBanner"></div>
     <div id="toast"></div>
   </div>
@@ -702,7 +816,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v18';
+const VER='v22';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -710,7 +824,7 @@ const PEER_OPTS = { debug:0, config:{ iceServers:[
           'turn:standard.relay.metered.ca:443','turns:standard.relay.metered.ca:443?transport=tcp'],
     username:'f2db6214ec594fbc386235fd', credential:'J3OrmBeoshz7NMr6' },
 ]}};
-const TURN_MS=45000, NEXT_MS=7000;
+const TURN_MS=20000, NEXT_MS=7000;
 const CFG={startChips:10000, sb:50, bb:100};
 const SB_SCHED=[50,75,100,150,200,300,400,600,800,1000,1500,2000];
 let blindUp=4; /* 몇 핸드마다 블라인드 상승 (0=고정) */
@@ -840,7 +954,7 @@ function createRoom(attempt){
     members={}; joinOrder=[];
     members[myPid]={nick:myName, conn:null, online:true};
     joinOrder.push(myPid);
-    st={ v:1, status:'lobby', hostId:myPid, code, cfg:CFG, seats:[], log:['방이 만들어졌어요.'],
+    st={ v:1, status:'lobby', hostId:myPid, code, cfg:CFG, seats:[], log:['방이 만들어졌어요.'], chat:[], wins:{},
          members:[], board:[], pot:0, handNo:0, dealerIdx:0 };
     syncLobbyList();
     peer.on('connection', c=>hostSetupConn(c));
@@ -905,6 +1019,7 @@ function hostOnMsg(c,m){
     slogSave(`${members[pid].nick} 님 입장`);
   }
   else if (m.t==='act'){ queue(()=>hostApply(pid, m.act)); }
+  else if (m.t==='chat'){ queue(async ()=>hostAddChat(members[pid]?members[pid].nick:'?', m.msg, m.emoji)); }
   else if (m.t==='leave'){
     if (st.status==='lobby'){ delete members[pid]; joinOrder=joinOrder.filter(x=>x!==pid); }
     else if (members[pid]){ members[pid].online=false; }
@@ -929,6 +1044,18 @@ function syncLobbyList(){
   st.seats.forEach(p=>{ p.on = !!(members[p.uid] && members[p.uid].online); });
 }
 function slogSave(msg){ st.log=(st.log||[]).concat(msg).slice(-40); }
+const EMOJIS=['👍','😂','😱','🔥','💀','🎉'];
+function hostAddChat(nick, msg, emoji){
+  emoji=EMOJIS.includes(emoji)?emoji:'';
+  msg=emoji?'':String(msg||'').trim().slice(0,120);
+  if (!msg && !emoji) return;
+  st.chat=(st.chat||[]).concat({n:String(nick).slice(0,10), m:msg, e:emoji}).slice(-40);
+  bcast();
+}
+function sendChat(msg, emoji){
+  if (isHost) queue(async ()=>hostAddChat(myName, msg, emoji));
+  else if (hostConn){ try{ hostConn.send({t:'chat', msg, emoji}); }catch{} }
+}
 
 /* 상태 브로드캐스트 (호스트) */
 function bcast(){
@@ -1233,10 +1360,26 @@ async function afterAction(){
 async function endByFold(winner){
   st.seats.forEach(p=>{ st.pot+=p.bet; p.totalBet+=p.bet; p.bet=0; });
   winner.chips+=st.pot;
+  st.wins=st.wins||{}; st.wins[winner.uid]=(st.wins[winner.uid]||0)+1;
   slogSave(`🏆 ${winner.nick} 승리 (+${fmt(st.pot)}) — 모두 폴드`);
-  st.result={ text:`${winner.nick} 님이 팟 ${fmt(st.pot)} 획득`, winners:[winner.uid], reveal:null };
+  st.result={ text:`${winner.nick} 님이 팟 ${fmt(st.pot)} 획득`, winners:[winner.uid], reveal:revealAll() };
   st.pot=0; st.turnUid=null; st.status='showdown'; st.deadline=now()+NEXT_MS;
   bcast();
+}
+/* 핸드 종료 시 전원 핸드 공개 (폴드한 사람 포함) */
+function partialName(hole){
+  if (!hole || hole.length<2) return '';
+  if (st.board.length>=3) return handName(evaluate7(hole.concat(st.board)));
+  return hole[0].r===hole[1].r ? '원 페어' : '하이카드';
+}
+function revealAll(){
+  const reveal={};
+  st.seats.forEach(p=>{
+    const hole=hostSecret && hostSecret.holes && hostSecret.holes[p.uid];
+    if (!hole) return;
+    reveal[p.uid]={cards:hole, name:partialName(hole), fold:!!p.folded};
+  });
+  return reveal;
 }
 async function showdown(){
   const inH=st.order.map(seatOf);
@@ -1265,8 +1408,10 @@ async function showdown(){
     const share=Math.floor(amt/ws.length); let rem=amt-share*ws.length;
     ws.forEach(w=>{ const got=share+(rem>0?1:0); if(rem>0)rem--; w.chips+=got; winTotal.set(w,(winTotal.get(w)||0)+got); });
   }
-  const reveal={};
-  show.forEach(p=>{ reveal[p.uid]={cards:hostSecret.holes[p.uid], name:handName(scores.get(p))}; });
+  const reveal=revealAll();
+  show.forEach(p=>{ if(reveal[p.uid]) reveal[p.uid].name=handName(scores.get(p)); });
+  st.wins=st.wins||{};
+  [...winTotal.keys()].forEach(w=>{ st.wins[w.uid]=(st.wins[w.uid]||0)+1; });
   const parts=[...winTotal.entries()].map(([w,amt])=>`${w.nick} +${fmt(amt)}`);
   show.forEach(p=>slogSave(`${p.nick}: ${(hostSecret.holes[p.uid]||[]).map(c=>RANK_STR[c.r]+SUITS[c.s]).join(' ')} → ${handName(scores.get(p))}`));
   slogSave(`🏆 ${parts.join(' · ')}`);
@@ -1387,10 +1532,10 @@ function preDesc(){
   return RANK_STR[hi.r]+'·'+RANK_STR[lo.r]+(a.s===b.s?' 수티드':' 오프수트');
 }
 const CHIP_DENOMS=[[1000,'#e8b64c','#8a6416'],[500,'#8b5cf6','#4c2a96'],[100,'#3b82f6','#1e4f9e'],[50,'#d33b3b','#7e1d1d'],[10,'#9aa1ab','#565c64']];
-function chipsHTML(v){
-  const parts=[];
+function chipsHTML(v, big){
+  const parts=[]; const cap=big?4:3;
   for(const [d,col,dark] of CHIP_DENOMS){
-    let n=Math.min(Math.floor(v/d),3); v%=d;
+    let n=Math.min(Math.floor(v/d),cap); v%=d;
     if(n>0){
       let s='';
       for(let i=0;i<n;i++) s+=`<i class="c3d" style="--c:${col};--cd:${dark};bottom:${i*5}px"></i>`;
@@ -1557,7 +1702,7 @@ function renderTable(){
       el=document.createElement('div');
       el.innerHTML=`<div class="cards"></div><span class="betchip"><span class="dot"></span><span class="bv"></span></span>
         <div class="plate"><div class="av"></div><div class="status"></div><div class="nm"></div><div class="ch"></div>
-        <div class="dbtn">D</div><span class="online"></span><div class="timer"><i></i></div></div>`;
+        <div class="dbtn">D</div><span class="online"></span><div class="timer"><i></i></div><span class="tnum"></span></div>`;
       wrap.appendChild(el); seatEls[p.uid]=el;
     }
     const slot=lay[myIdx>=0?(i-myIdx+n)%n:i];
@@ -1585,11 +1730,9 @@ function renderTable(){
     const cd=el.querySelector('.cards');
     const rev=st.result && st.result.reveal && st.result.reveal[p.uid];
     let key='';
-    if (p.inHand && !p.folded){
-      if (p.uid===myPid && myHoleHand===st.handNo && myHole.length) key='me'+st.handNo+myHole.map(c=>c.r+'_'+c.s).join();
-      else if (rev) key='rv'+st.handNo+rev.cards.map(c=>c.r+'_'+c.s).join();
-      else key='bk'+st.handNo;
-    }
+    if (p.uid===myPid && p.inHand && myHoleHand===st.handNo && myHole.length) key='me'+st.handNo+myHole.map(c=>c.r+'_'+c.s).join();
+    else if (rev && rev.cards) key='rv'+st.handNo+rev.cards.map(c=>c.r+'_'+c.s).join();
+    else if (p.inHand && !p.folded) key='bk'+st.handNo;
     if (cd.dataset.key!==key){
       cd.dataset.key=key; cd.innerHTML='';
       if (key.startsWith('me')) myHole.forEach(c=>cd.appendChild(cardEl(c,false)));
@@ -1613,7 +1756,7 @@ function renderTable(){
   }
   const potShow=(st.pot||0)+seats.reduce((s,p)=>s+(p.bet||0),0);
   const pc=$('potChip');
-  if (pc.dataset.b!==String(potShow)){ pc.dataset.b=String(potShow); pc.innerHTML=chipsHTML(potShow)+`<span id="potVal">팟 ${fmt(potShow)}</span>`; }
+  if (pc.dataset.b!==String(potShow)){ pc.dataset.b=String(potShow); pc.innerHTML=chipsHTML(potShow,true)+`<span id="potVal">팟 ${fmt(potShow)}</span>`; }
   pc.style.visibility=potShow>0?'visible':'hidden';
   if (st.status==='playing'){
     if (renderTable._bb && renderTable._bb!==st.cfg.bb)
@@ -1633,7 +1776,7 @@ function renderTable(){
     const rows=rv?Object.entries(rv).map(([uid,r])=>{
       const p=seatOf(uid); const win=st.result.winners.includes(uid);
       return `<div class="sdrow ${win?'w':'l'}"><span class="nm2">${win?'🏆 ':''}${esc(p?p.nick:'?')}</span>
-        <span>${r.cards.map(mini).join('')}</span><span class="hd">${esc(r.name)}</span></div>`;
+        <span>${r.cards.map(mini).join('')}</span><span class="hd">${r.fold?'<span class="fo">폴드</span> ':''}${esc(r.name)}</span></div>`;
     }).join(''):'';
     const sdKey=st.handNo+'|'+st.status+'|'+st.result.text;
     if (sd.dataset.k!==sdKey){
@@ -1650,19 +1793,96 @@ function renderTable(){
   $('logBody').scrollTop=1e9;
   renderActions();
   updateHelper();
+  renderSide();
   if (st.status==='ended' && st.result && st.result.text!==lastNotice){
     lastNotice=st.result.text; toast(st.result.text,4000);
   }
 }
+/* ==================== 사이드 패널 (리더보드·피드·통계·채팅) ==================== */
+const sess={lastHand:0, hands:0, wins:0};
+let chatSeen=0;
+function renderSide(){
+  if (!st) return;
+  /* 내 전적 집계 */
+  const me=seatOf(myPid);
+  if (st.status==='showdown' && me && sess.lastHand!==st.handNo){
+    sess.lastHand=st.handNo; sess.hands++;
+    if (st.result && (st.result.winners||[]).includes(myPid)) sess.wins++;
+  }
+  /* 리더보드 */
+  const sorted=[...(st.seats||[])].sort((a,b)=>b.chips-a.chips);
+  $('lbBody').innerHTML=sorted.map((p,i)=>
+    `<div class="lb-row${p.uid===myPid?' me':''}${p.out?' dead':''}">
+      <span class="rkn${i===0?' g':''}">${i===0?'👑':i+1}</span>
+      <span class="lnm">${esc(p.nick)}</span>
+      <span class="lw">${(st.wins&&st.wins[p.uid])||0}승</span>
+      <span class="lch">${p.out?'탈락':fmt(p.chips)}</span>
+    </div>`).join('') || '<div style="color:var(--dim)">게임이 시작되면 표시돼요</div>';
+  /* 액션 피드 */
+  const fb=$('feedBody');
+  const fHTML=(st.log||[]).map(esc).join('<br>');
+  if (fb.dataset.h!==String(fHTML.length)){ fb.dataset.h=String(fHTML.length); fb.innerHTML=fHTML; fb.scrollTop=1e9; }
+  /* 내 전적 */
+  const delta=me?me.chips-(st.cfg?st.cfg.startChips:10000):0;
+  const wr=sess.hands?Math.round(sess.wins/sess.hands*100):0;
+  $('statsBody').innerHTML=
+    `<div class="stt"><div class="v">${sess.hands}</div><div class="k">플레이한 핸드</div></div>`
+    +`<div class="stt"><div class="v">${sess.wins}</div><div class="k">승리</div></div>`
+    +`<div class="stt"><div class="v">${wr}%</div><div class="k">핸드 승률</div></div>`
+    +`<div class="stt"><div class="v ${delta>0?'up':delta<0?'dn':''}">${delta>0?'+':''}${fmt(delta)}</div><div class="k">칩 손익</div></div>`;
+  /* 채팅 */
+  const chat=st.chat||[];
+  if (chat.length!==chatSeen){
+    const fresh=chat.slice(chatSeen);
+    chatSeen=chat.length;
+    $('chatBody').innerHTML=chat.map(c=>
+      c.e?`<div class="cemo">${esc(c.n)} ${c.e}</div>`
+         :`<div class="cmsg${c.n===myName?' me':''}"><b>${esc(c.n)}</b> ${esc(c.m)}</div>`).join('');
+    $('chatBody').scrollTop=1e9;
+    fresh.forEach(c=>{ if(c.e) floatEmoji(c.e); });
+  }
+}
+function floatEmoji(e){
+  try{
+    const wrap=$('tableWrap');
+    const d=document.createElement('div');
+    d.className='flyemo'; d.textContent=e;
+    d.style.left=(35+Math.random()*30)+'%';
+    d.style.top=(42+Math.random()*16)+'%';
+    wrap.appendChild(d);
+    setTimeout(()=>d.remove(), 2200);
+  }catch{}
+}
+$('chatSend').onclick=()=>{
+  const v=$('chatIn').value.trim();
+  if (!v) return;
+  $('chatIn').value='';
+  sendChat(v,'');
+};
+$('chatIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('chatSend').click(); } });
+(function(){
+  $('emojiRow').innerHTML=EMOJIS.map(e=>`<button data-e="${e}">${e}</button>`).join('');
+  document.querySelectorAll('#emojiRow button').forEach(b=>{ b.onclick=()=>sendChat('', b.dataset.e); });
+})();
+
 $('sdBanner').onclick=()=>$('sdBanner').classList.remove('show');
 $('btnLog').onclick=()=>toggleDrawer('logPanel');
 $('logClose').onclick=()=>$('logPanel').classList.remove('open');
 setInterval(()=>{
-  if (!st || st.status!=='playing' || !st.turnUid) return;
-  const el=seatEls[st.turnUid]; if(!el) return;
+  const hideAll=()=>document.querySelectorAll('.seat .tnum.show').forEach(x=>x.classList.remove('show'));
+  if (!st || st.status!=='playing' || !st.turnUid){ hideAll(); return; }
+  const el=seatEls[st.turnUid]; if(!el){ hideAll(); return; }
+  const remain=Math.max(0, st.deadline-now());
+  const urgent=remain<=5000;
   const i=el.querySelector('.timer i');
-  i.style.width=Math.min(100, Math.max(0, st.deadline-now())/TURN_MS*100)+'%';
-},400);
+  i.style.width=Math.min(100, remain/TURN_MS*100)+'%';
+  i.style.background=urgent?'#ff6b5e':'';
+  const tn=el.querySelector('.tnum');
+  tn.textContent=Math.ceil(remain/1000);
+  tn.classList.add('show');
+  tn.classList.toggle('urgent', urgent);
+  document.querySelectorAll('.seat .tnum.show').forEach(x=>{ if(x!==tn) x.classList.remove('show'); });
+},250);
 </script>
 </body>
 </html>
