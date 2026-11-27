@@ -278,6 +278,21 @@ button{font-family:inherit;}
 }
 #actionMsg{text-align:center; font-size:12.5px; color:var(--dim); min-height:16px;}
 #actionMsg b{color:var(--text);}
+/* 내 정보 바: 테이블 위 내 이름표 대신 하단 UI에 통합 */
+.seat.me .plate{display:none;}
+.seat.me .betchip{order:-1; margin-bottom:3px;}
+#meBar{
+  display:flex; justify-content:center; align-items:center; gap:13px;
+  font-size:13.5px; color:var(--text); min-height:22px; flex-wrap:wrap;
+}
+#meBar.hiddenv{display:flex!important; visibility:hidden;}
+#meBar b{font-weight:800;}
+#meBar .mb-ch{color:var(--gold); font-weight:800; font-variant-numeric:tabular-nums;}
+#meBar .mb-d{font-size:11px; background:#f0ede4; color:#222; border-radius:9px; padding:1px 8px; font-weight:800;}
+#meBar .mb-st{font-size:11px; background:rgba(214,78,78,.75); color:#fff; border-radius:9px; padding:1px 8px; font-weight:700;}
+#meBar .mb-t{color:var(--gold); font-weight:800; font-variant-numeric:tabular-nums;}
+#meBar .mb-t.urgent{color:#ff6b5e; animation:tBlink .6s steps(2) infinite;}
+@media (min-width:900px){ #meBar{font-size:16px; gap:16px;} }
 #helpBar{
   text-align:center; font-size:12.5px; line-height:1.55; color:var(--text);
   background:rgba(232,182,76,.08); border:1px solid rgba(232,182,76,.28); border-radius:10px;
@@ -622,7 +637,7 @@ body{
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v22</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v23</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -726,6 +741,7 @@ body{
   <div class="dbody" id="rankBody"></div>
 </div>
 <div id="actionBar" class="hiddenv">
+  <div id="meBar" class="hiddenv"></div>
   <div id="helpBar" class="hiddenv"></div>
   <div id="actionMsg"></div>
   <div id="raiseCtl">
@@ -816,7 +832,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v22';
+const VER='v23';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -1707,7 +1723,7 @@ function renderTable(){
     }
     const slot=lay[myIdx>=0?(i-myIdx+n)%n:i];
     el.className='seat'+(p.uid===myPid?' me':'')+(p.inHand&&p.folded?' folded':'')+(st.turnUid===p.uid&&st.status==='playing'?' turn':'');
-    el.style.left=slot.x+'%'; el.style.top=slot.y+'%';
+    el.style.left=slot.x+'%'; el.style.top=(p.uid===myPid?slot.y+5:slot.y)+'%';
     el.querySelector('.nm').textContent=(p.uid===myPid?'🙂 ':'')+p.nick;
     el.querySelector('.av').textContent=(p.nick||'?').trim().charAt(0).toUpperCase();
     el.querySelector('.ch').textContent=p.out?'탈락':fmt(p.chips);
@@ -1794,10 +1810,28 @@ function renderTable(){
   renderActions();
   updateHelper();
   renderSide();
+  renderMeBar();
   if (st.status==='ended' && st.result && st.result.text!==lastNotice){
     lastNotice=st.result.text; toast(st.result.text,4000);
   }
 }
+/* 내 정보 바 (하단 통합) */
+function renderMeBar(){
+  const bar=$('meBar');
+  const p=st && seatOf(myPid);
+  if (!st || st.status==='lobby' || !p){ bar.classList.add('hiddenv'); return; }
+  bar.classList.remove('hiddenv');
+  const dealer=st.seats[st.dealerIdx]===p && p.inHand;
+  let stat='';
+  if (p.out) stat='<span class="mb-st">탈락</span>';
+  else if (st.result && (st.result.winners||[]).includes(p.uid)) stat='<span class="mb-st" style="background:rgba(232,182,76,.85);color:#2d2005">승리!</span>';
+  else if (p.inHand && p.folded) stat='<span class="mb-st">폴드</span>';
+  else if (p.allIn) stat='<span class="mb-st" style="background:rgba(232,182,76,.85);color:#2d2005">올인</span>';
+  bar.innerHTML=`<b>🙂 ${esc(p.nick)}</b><span class="mb-ch">💰 ${fmt(p.chips)}</span>`
+    +(dealer?'<span class="mb-d">D 딜러</span>':'')+stat
+    +`<span class="mb-t hiddenv" id="mbTime"></span>`;
+}
+
 /* ==================== 사이드 패널 (리더보드·피드·통계·채팅) ==================== */
 const sess={lastHand:0, hands:0, wins:0};
 let chatSeen=0;
@@ -1882,6 +1916,13 @@ setInterval(()=>{
   tn.classList.add('show');
   tn.classList.toggle('urgent', urgent);
   document.querySelectorAll('.seat .tnum.show').forEach(x=>{ if(x!==tn) x.classList.remove('show'); });
+  /* 내 차례면 하단 내 정보 바에도 카운트다운 */
+  const mt=document.getElementById('mbTime');
+  if (mt){
+    const mine=st.turnUid===myPid;
+    mt.classList.toggle('hiddenv', !mine);
+    if (mine){ mt.textContent='⏱ '+Math.ceil(remain/1000)+'초'; mt.classList.toggle('urgent', urgent); }
+  }
 },250);
 </script>
 </body>
