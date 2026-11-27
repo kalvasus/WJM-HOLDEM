@@ -170,8 +170,24 @@ button{font-family:inherit;}
 .card.sm .ctr.pip{font-size:14px;}
 .card.sm .ctr.ace{font-size:19px;}
 .card.sm .ctr.face i{width:20px; height:20px; font-size:12px; border-width:3px; box-shadow:0 0 0 1px rgba(232,182,76,.4);}
+/* 4색 덱: ♠검정 ♥빨강 ♦파랑 ♣초록 — 무늬 구분용 */
+.card.s2{color:#2457c5;}
+.card.s3{color:#1e7e43;}
+.sbdg{
+  position:absolute; top:3px; right:3px; z-index:2; width:16px; height:16px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1; color:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); pointer-events:none;
+}
+.sbdg.s0{background:#30343c;}
+.sbdg.s1{background:#d93b3b;}
+.sbdg.s2{background:#2f6fe0;}
+.sbdg.s3{background:#2e9e52;}
+.card.sm .sbdg{width:13px; height:13px; font-size:9px; top:2px; right:2px;}
+.mcard.ms1{color:#c62b2b;}
+.mcard.ms2{color:#2457c5;}
+.mcard.ms3{color:#1e7e43;}
 /* 실제 카드 이미지가 전면을 덮음 (로드 실패 시 아래 CSS 카드가 보임) */
-.card .cimg, .rpc .cimg{
+.card .cimg{
   position:absolute; inset:0; width:100%; height:100%; border-radius:inherit;
   object-fit:fill; background:#fff; pointer-events:none;
 }
@@ -320,6 +336,8 @@ button{font-family:inherit;}
   .card.sm .ctr.face i{width:26px; height:26px; font-size:15px;}
   .card.back::after{font-size:26px;}
   #table::after{font-size:17px; letter-spacing:6px;}
+  .sbdg{width:21px; height:21px; font-size:14px; top:4px; right:4px;}
+  .card.sm .sbdg{width:15px; height:15px; font-size:10px;}
   #potChip{font-size:17px; padding:6px 17px;}
   .cstack{width:30px;}
   .c3d{width:30px; height:19px;}
@@ -357,35 +375,53 @@ button{font-family:inherit;}
   #lobbyNote{font-size:14px;}
   #waitSub{font-size:14px;}
 }
-#rankPanel{
-  position:absolute; left:12px; top:50%; transform:translateY(-50%); width:216px; z-index:4;
-  background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.1); border-radius:14px;
-  padding:12px 10px; display:none; pointer-events:none; max-height:96%; overflow:hidden;
+/* ===== 블라인드 상승 설정 (방장) ===== */
+#blindOpt{margin:4px 0 12px; text-align:left;}
+.bo-t{font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:7px;}
+.bo-s{color:var(--dim); font-weight:400; font-size:11px;}
+.bo-row{display:flex; gap:6px;}
+.bo-btn{
+  flex:1; background:var(--panel2); border:1.5px solid rgba(255,255,255,.14); color:var(--text);
+  border-radius:10px; padding:8px 2px; cursor:pointer; font-size:12.5px; font-weight:700;
+  display:flex; flex-direction:column; align-items:center; gap:1px; transition:border-color .12s, background .12s;
 }
-@media (min-width:1150px){ #rankPanel{display:block;} }
-.rp-title{font-size:12px; color:var(--gold); font-weight:700; margin-bottom:7px; text-align:center; letter-spacing:2px; font-family:'Playfair Display','Segoe UI',serif;}
-.rp-row{display:flex; flex-direction:column; gap:3px; padding:5px 8px; border-radius:9px;}
-.rp-row .rp-nm{font-size:12.5px; font-weight:700; color:var(--text); line-height:1.2;}
-.rp-cards{display:flex; gap:3px;}
-.rpc{
-  width:30px; height:42px; background:#f7f5ee; border-radius:5px; color:#222;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-  font-weight:800; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.45); flex:0 0 auto;
-  position:relative; overflow:hidden;
+.bo-btn small{font-size:10px; color:var(--dim); font-weight:600;}
+.bo-btn.sel{border-color:var(--gold); background:rgba(232,182,76,.14); color:var(--gold);}
+.bo-btn.sel small{color:rgba(232,182,76,.75);}
+
+/* ===== 우측 슬라이드 패널 (게임 방법 / 족보) ===== */
+.drawer{
+  position:fixed; right:0; top:var(--tbh,52px); bottom:0; width:min(86vw,340px); z-index:70;
+  background:rgba(8,20,16,.97); border-left:1px solid rgba(232,182,76,.2);
+  transform:translateX(100%); transition:transform .22s; display:flex; flex-direction:column;
+  box-shadow:-12px 0 40px rgba(0,0,0,.5);
 }
-.rpc.dim .cimg{opacity:.45; filter:grayscale(.4);}
-.rpc b{font-size:12px; font-weight:800;}
-.rpc i{font-style:normal; font-size:12px;}
-.rpc.red{color:#c62b2b;}
-.rpc.dim{opacity:.38;}
-.rp-row.hit{background:rgba(232,182,76,.22); outline:1.5px solid rgba(232,182,76,.6);}
-.rp-row.hit .rp-nm{color:var(--gold);}
-@media (max-height:820px){
-  .rpc{width:26px; height:36px;}
-  .rpc b,.rpc i{font-size:10.5px;}
-  .rp-row{padding:3.5px 7px; gap:2px;}
-  .rp-row .rp-nm{font-size:11.5px;}
+@media (prefers-reduced-motion: reduce){ .drawer{transition:none;} }
+.drawer.open{transform:none;}
+.drawer header{
+  padding:13px 16px; font-size:15px; font-weight:800; color:var(--gold);
+  border-bottom:1px solid rgba(232,182,76,.18); display:flex; justify-content:space-between; align-items:center;
+  font-family:'Playfair Display','Segoe UI',serif; letter-spacing:1px; flex:0 0 auto;
 }
+.drawer .dclose{cursor:pointer; color:var(--dim); font-family:'Segoe UI',sans-serif; padding:4px 8px;}
+.drawer .dbody{flex:1; overflow-y:auto; padding:12px 14px; font-size:13px; line-height:1.7;}
+/* 족보 (간소화 텍스트) */
+.rk-row{padding:8px 10px; border-radius:10px; margin-bottom:4px; border:1px solid transparent;}
+.rk-row .nm{font-weight:800; font-size:13.5px; color:var(--text);}
+.rk-row .nm em{font-style:normal; font-size:11px; color:var(--dim); font-weight:600; margin-left:6px;}
+.rk-row .ex{font-size:12.5px; color:#b9c2cf; letter-spacing:.5px; font-variant-numeric:tabular-nums;}
+.rk-row .ex b{font-weight:700;}
+.rk-row .ex .su0{color:#cfd6e2;}
+.rk-row .ex .su1{color:#ff7b6b;}
+.rk-row .ex .su2{color:#6b9eff;}
+.rk-row .ex .su3{color:#5ecb84;}
+.rk-row.hit{background:rgba(232,182,76,.18); border-color:rgba(232,182,76,.55);}
+.rk-row.hit .nm{color:var(--gold);}
+/* 게임 방법 */
+.hw h3{font-size:13px; color:var(--gold); margin:12px 0 4px; letter-spacing:.5px;}
+.hw h3:first-child{margin-top:0;}
+.hw p{margin-bottom:6px; color:#c4ccd8;}
+.hw b{color:var(--text);}
 /* ===== 3D 칩 ===== */
 .chips{display:inline-flex; align-items:flex-end; gap:4px; flex:0 0 auto;}
 .cstack{position:relative; width:28px; display:inline-block;}
@@ -459,7 +495,6 @@ body{
 .qbtn:hover{border-color:rgba(232,182,76,.5); background:rgba(232,182,76,.12);}
 #actionBar{background:rgba(5,14,11,.72); border-top:1px solid rgba(232,182,76,.12); backdrop-filter:blur(8px);}
 #helpBar{background:rgba(232,182,76,.07);}
-#rankPanel{background:rgba(6,17,13,.6); backdrop-filter:blur(7px); border-color:rgba(232,182,76,.16);}
 #stateMsg{background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.08);}
 #potChip{background:rgba(0,0,0,.5); backdrop-filter:blur(4px);}
 #sdBanner{background:rgba(6,15,12,.97);}
@@ -478,13 +513,15 @@ body{
   <span id="roomBadge" class="hiddenv"></span>
   <span class="spacer"></span>
   <span id="connDot" title="연결 상태"></span>
+  <button class="tbtn" id="btnHelp">❓ 방법</button>
+  <button class="tbtn" id="btnRank">🃏 족보</button>
   <button class="tbtn hiddenv" id="btnLog">📜 기록</button>
   <button class="tbtn hiddenv" id="btnLeave">나가기</button>
 </div>
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v15</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v18</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -515,6 +552,15 @@ body{
       <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:8px; min-height:15px; text-align:center;"></div>
     </div>
     <div id="waitList"></div>
+    <div id="blindOpt" class="hiddenv">
+      <div class="bo-t">⏫ 블라인드 상승 속도 <span class="bo-s">(50/100에서 시작)</span></div>
+      <div class="bo-row">
+        <button class="bo-btn" data-up="0">없음<small>고정</small></button>
+        <button class="bo-btn" data-up="6">느리게<small>6핸드</small></button>
+        <button class="bo-btn sel" data-up="4">보통<small>4핸드</small></button>
+        <button class="bo-btn" data-up="2">빠르게<small>2핸드</small></button>
+      </div>
+    </div>
     <div class="btnrow">
       <button class="abtn red" id="btnWaitLeave" style="flex:0 1 110px;">나가기</button>
       <button class="abtn green hiddenv" id="btnStart">게임 시작</button>
@@ -530,7 +576,6 @@ body{
       <div id="potArea"><span id="potChip"><span class="dot"></span><span id="potVal">팟 0</span></span></div>
     </div>
     <div id="seats"></div>
-    <div id="rankPanel"><div class="rp-title">족보 · 높은 순</div></div>
     <div id="sdBanner"></div>
     <div id="toast"></div>
   </div>
@@ -538,6 +583,33 @@ body{
     <header>핸드 기록 <span id="logClose">✕</span></header>
     <div id="logBody"></div>
   </div>
+</div>
+
+<div id="helpDrawer" class="drawer">
+  <header>게임 방법 <span class="dclose" data-d="helpDrawer">✕</span></header>
+  <div class="dbody hw">
+    <h3>🎯 목표</h3>
+    <p>내 카드 <b>2장</b> + 테이블의 공유 카드 <b>5장</b>, 총 7장 중 <b>가장 좋은 5장 조합</b>을 만들어 팟(판돈)을 가져가는 게임이에요.</p>
+    <h3>🔄 진행 순서</h3>
+    <p><b>① 프리플랍</b> — 각자 2장을 받고 첫 베팅<br>
+       <b>② 플랍</b> — 공유 카드 3장 공개 후 베팅<br>
+       <b>③ 턴</b> — 4번째 공유 카드 공개 후 베팅<br>
+       <b>④ 리버</b> — 5번째 공유 카드 공개 후 베팅<br>
+       <b>⑤ 쇼다운</b> — 남은 사람끼리 패 공개, 족보가 높은 사람이 승리!</p>
+    <h3>🎬 내 차례에 할 수 있는 것</h3>
+    <p><b>체크</b> — 베팅 없이 차례 넘기기 (앞에 베팅이 없을 때만)<br>
+       <b>콜</b> — 상대의 베팅 금액만큼 맞춰 내기<br>
+       <b>레이즈</b> — 베팅을 더 올리기 (금액은 슬라이더나 직접 입력)<br>
+       <b>폴드</b> — 이번 판 포기 (낸 칩은 돌려받지 못해요)</p>
+    <h3>🪙 블라인드</h3>
+    <p>매 핸드 딜러 왼쪽 두 명이 의무로 내는 베팅이에요. 시간이 지날수록 올라가서 게임이 빨라져요.</p>
+    <h3>💡 분석 도우미</h3>
+    <p>화면 아래 금색 바가 내 패의 족보, 승률, 추천 액션을 실시간으로 알려줘요. 족보가 궁금하면 위의 <b>🃏 족보</b> 버튼!</p>
+  </div>
+</div>
+<div id="rankDrawer" class="drawer">
+  <header>족보 · 높은 순 <span class="dclose" data-d="rankDrawer">✕</span></header>
+  <div class="dbody" id="rankBody"></div>
 </div>
 <div id="actionBar" class="hiddenv">
   <div id="helpBar" class="hiddenv"></div>
@@ -630,7 +702,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v15';
+const VER='v18';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -640,6 +712,8 @@ const PEER_OPTS = { debug:0, config:{ iceServers:[
 ]}};
 const TURN_MS=45000, NEXT_MS=7000;
 const CFG={startChips:10000, sb:50, bb:100};
+const SB_SCHED=[50,75,100,150,200,300,400,600,800,1000,1500,2000];
+let blindUp=4; /* 몇 핸드마다 블라인드 상승 (0=고정) */
 let peer=null, hostConn=null;      // 클라이언트: 방장과의 연결
 let members={};                     // 호스트: pid → {nick, conn(null=나), online}
 let joinOrder=[];                   // 호스트: 입장 순서
@@ -658,17 +732,18 @@ function note(msg){ $('lobbyNote').textContent=msg||''; }
 function cardEl(c, sm, extra){
   const d=document.createElement('div');
   if(!c){ d.className='card back'+(sm?' sm':''); return d; }
-  const red = c.s===1||c.s===2;
-  d.className='card'+(sm?' sm':'')+(red?' red':'')+(extra?' '+extra:'');
+  const red = c.s===1;
+  d.className='card'+(sm?' sm':'')+(red?' red':'')+' s'+c.s+(extra?' '+extra:'');
   const FACE={11:'⚜︎',12:'♛',13:'♚'}; /* J⚜ Q♛ K♚ (이미지 로드 실패 시 대체) */
   const ctr = c.r===14 ? `<span class="ctr ace">${SUITS[c.s]}</span>`
     : FACE[c.r] ? `<span class="ctr face"><i>${FACE[c.r]}</i></span>`
     : `<span class="ctr pip">${SUITS[c.s]}</span>`;
   d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span>${ctr}<span class="st">${SUITS[c.s]}</span>`
-    +`<img class="cimg" alt="" draggable="false" src="${cardImgURL(c)}" onerror="this.remove()">`;
+    +`<img class="cimg" alt="" draggable="false" src="${cardImgURL(c)}" onerror="this.remove()">`
+    +`<span class="sbdg s${c.s}">${SUITS[c.s]}</span>`;
   return d;
 }
-const mini = c => `<span class="mcard${(c.s===1||c.s===2)?' r':''}">${RANK_STR[c.r]}${SUITS[c.s]}</span>`;
+const mini = c => `<span class="mcard ms${c.s}">${RANK_STR[c.r]}${SUITS[c.s]}</span>`;
 /* 실제 트럼프 카드 이미지 (deckofcardsapi.com) */
 const SUIT_CODE=['S','H','D','C'];
 const cardImgURL = c => 'https://deckofcardsapi.com/static/img/'
@@ -977,6 +1052,7 @@ function onStateLocal(){
     $('actionBar').classList.add('hiddenv');
     $('btnLog').classList.add('hiddenv');
     $('btnStart').classList.toggle('hiddenv', !isHost);
+    $('blindOpt').classList.toggle('hiddenv', !isHost);
     myHole=[]; myHoleHand=0;
     renderWait();
   } else {
@@ -1005,6 +1081,12 @@ let hostSecret=null;
 function queue(fn){ actQueue=actQueue.then(fn).catch(e=>console.error(e)); return actQueue; }
 function seatOf(uid){ return st.seats.find(p=>p.uid===uid); }
 $('btnStart').onclick=()=>{ if(isHost) queue(hostStartGame); };
+document.querySelectorAll('.bo-btn').forEach(b=>{
+  b.onclick=()=>{
+    blindUp=+b.dataset.up;
+    document.querySelectorAll('.bo-btn').forEach(x=>x.classList.toggle('sel', x===b));
+  };
+});
 $('btnNext').onclick=()=>{ if(isHost) queue(hostAfterShowdown); };
 $('btnRestart').onclick=()=>{ if(isHost) queue(hostRestart); };
 
@@ -1017,7 +1099,9 @@ async function hostStartGame(){
     bet:0, totalBet:0, folded:true, allIn:false, inHand:false, out:false, on:true,
   }));
   st.status='playing'; st.handNo=0; st.dealerIdx=Math.floor(Math.random()*st.seats.length);
-  slogSave(`게임 시작! ${ids.length}명 · 시작 칩 ${fmt(st.cfg.startChips)} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}`);
+  st.cfg={...CFG, up:blindUp};
+  slogSave(`게임 시작! ${ids.length}명 · 시작 칩 ${fmt(st.cfg.startChips)} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}`
+    +(blindUp>0?` · ${blindUp}핸드마다 상승`:' · 블라인드 고정'));
   await hostStartHand();
 }
 async function hostRestart(){
@@ -1031,6 +1115,15 @@ async function hostStartHand(){
   if (live.length<2){ await hostGameOver(); return; }
   st.handNo++;
   st.status='playing';
+  /* 블라인드 상승 */
+  if (st.cfg.up>0){
+    const lv=Math.min(Math.floor((st.handNo-1)/st.cfg.up), SB_SCHED.length-1);
+    const nsb=SB_SCHED[lv];
+    if (nsb!==st.cfg.sb){
+      st.cfg.sb=nsb; st.cfg.bb=nsb*2;
+      slogSave(`📈 블라인드 상승! ${fmt(nsb)}/${fmt(nsb*2)}`);
+    }
+  }
   st.board=[]; st.pot=0; st.street='preflop'; st.result=null;
   st.seats.forEach(p=>{
     p.bet=0; p.totalBet=0; p.allIn=false;
@@ -1331,36 +1424,37 @@ function flyChips(f, t, amt){
   }catch(e){}
 }
 function catOf(score){ let s=score; for(let i=0;i<5;i++) s=Math.floor(s/15); return s; }
-/* 족보 패널: 실제 카드 그림으로 생성 (흐린 카드 = 족보와 무관한 킥커) */
-(function buildRankPanel(){
+/* 족보 (간소화 텍스트) */
+(function buildRankBody(){
   const EX=[
-    [8,'스트레이트 플러시',[['10',0,1],['J',0,1],['Q',0,1],['K',0,1],['A',0,1]]],
-    [7,'포카드',[['Q',0,1],['Q',1,1],['Q',2,1],['Q',3,1],['9',0,0]]],
-    [6,'풀하우스',[['J',0,1],['J',1,1],['J',3,1],['8',0,1],['8',1,1]]],
-    [5,'플러시',[['A',2,1],['J',2,1],['8',2,1],['6',2,1],['2',2,1]]],
-    [4,'스트레이트',[['5',0,1],['6',1,1],['7',3,1],['8',2,1],['9',0,1]]],
-    [3,'트리플',[['7',0,1],['7',1,1],['7',2,1],['K',0,0],['2',3,0]]],
-    [2,'투 페어',[['K',0,1],['K',1,1],['9',0,1],['9',3,1],['A',2,0]]],
-    [1,'원 페어',[['A',0,1],['A',1,1],['J',2,0],['7',3,0],['3',0,0]]],
-    [0,'하이카드',[['A',0,1],['K',2,0],['9',1,0],['6',3,0],['2',0,0]]],
+    [8,'스트레이트 플러시','같은 무늬 + 연속 숫자 5장','10♠ J♠ Q♠ K♠ A♠'],
+    [7,'포카드','같은 숫자 4장','Q♠ Q♥ Q♦ Q♣'],
+    [6,'풀하우스','트리플 + 원 페어','J♠ J♥ J♣ + 8♠ 8♥'],
+    [5,'플러시','같은 무늬 5장 (숫자 무관)','A♦ J♦ 8♦ 6♦ 2♦'],
+    [4,'스트레이트','연속 숫자 5장 (무늬 무관)','5 6 7 8 9'],
+    [3,'트리플','같은 숫자 3장','7♠ 7♥ 7♦'],
+    [2,'투 페어','페어 두 쌍','K♠ K♥ + 9♠ 9♣'],
+    [1,'원 페어','같은 숫자 2장','A♠ A♥'],
+    [0,'하이카드','아무 조합 없음 (높은 카드 승부)','A가 최고, 2가 최저'],
   ];
-  const panel=$('rankPanel');
-  EX.forEach(([cat,nm,cards])=>{
-    const row=document.createElement('div');
-    row.className='rp-row'; row.dataset.cat=cat;
-    row.innerHTML=`<span class="rp-nm">${nm}</span><span class="rp-cards">${
-      cards.map(([r,s,core])=>{
-        const rv = r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:+r;
-        return `<span class="rpc${(s===1||s===2)?' red':''}${core?'':' dim'}"><b>${r}</b><i>${SUITS[s]}</i>`
-          +`<img class="cimg" alt="" src="${cardImgURL({r:rv,s})}" onerror="this.remove()"></span>`;
-      }).join('')
-    }</span>`;
-    panel.appendChild(row);
-  });
+  const colorize=s=>s.replace(/[♠♥♦♣]/g, m=>`<b class="su${'♠♥♦♣'.indexOf(m)}">${m}</b>`);
+  $('rankBody').innerHTML=EX.map(([cat,nm,desc,ex])=>
+    `<div class="rk-row" data-cat="${cat}"><div class="nm">${nm}<em>${desc}</em></div><div class="ex">${colorize(ex)}</div></div>`
+  ).join('');
 })();
 function highlightRank(cat){
-  document.querySelectorAll('#rankPanel .rp-row').forEach(r=>r.classList.toggle('hit', +r.dataset.cat===cat));
+  document.querySelectorAll('#rankBody .rk-row').forEach(r=>r.classList.toggle('hit', +r.dataset.cat===cat));
 }
+/* 패널 토글 (하나 열면 나머지 닫힘) */
+const DRAWERS=['helpDrawer','rankDrawer','logPanel'];
+function toggleDrawer(id){
+  DRAWERS.forEach(d=>$(d).classList.toggle('open', d===id ? !$(d).classList.contains('open') : false));
+}
+$('btnHelp').onclick=()=>toggleDrawer('helpDrawer');
+$('btnRank').onclick=()=>toggleDrawer('rankDrawer');
+document.querySelectorAll('.dclose').forEach(x=>{ x.onclick=()=>$(x.dataset.d).classList.remove('open'); });
+const setTbh=()=>document.documentElement.style.setProperty('--tbh', $('topbar').offsetHeight+'px');
+setTbh(); addEventListener('resize', setTbh);
 let helpKey='';
 function updateHelper(){
   const el=$('helpBar');
@@ -1521,6 +1615,11 @@ function renderTable(){
   const pc=$('potChip');
   if (pc.dataset.b!==String(potShow)){ pc.dataset.b=String(potShow); pc.innerHTML=chipsHTML(potShow)+`<span id="potVal">팟 ${fmt(potShow)}</span>`; }
   pc.style.visibility=potShow>0?'visible':'hidden';
+  if (st.status==='playing'){
+    if (renderTable._bb && renderTable._bb!==st.cfg.bb)
+      toast('📈 블라인드 상승! '+fmt(st.cfg.sb)+'/'+fmt(st.cfg.bb), 3200);
+    renderTable._bb=st.cfg.bb;
+  }
   const spec=myIdx<0?' · 관전 중':'';
   $('stateMsg').textContent =
     st.status==='playing' ? `핸드 #${st.handNo} · ${STREET_KO[st.street]||''} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}${spec}`
@@ -1556,7 +1655,7 @@ function renderTable(){
   }
 }
 $('sdBanner').onclick=()=>$('sdBanner').classList.remove('show');
-$('btnLog').onclick=()=>$('logPanel').classList.toggle('open');
+$('btnLog').onclick=()=>toggleDrawer('logPanel');
 $('logClose').onclick=()=>$('logPanel').classList.remove('open');
 setInterval(()=>{
   if (!st || st.status!=='playing' || !st.turnUid) return;
