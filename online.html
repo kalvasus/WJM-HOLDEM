@@ -227,6 +227,43 @@ button{font-family:inherit;}
 }
 #overlay.show{display:flex;}
 #overlay .lbox{text-align:center;}
+/* ===== PC 확대 + 족보 패널 ===== */
+@media (min-width:900px){
+  #table{width:min(78%,880px);}
+  .card{width:72px; height:102px; border-radius:9px; padding:7px 8px;}
+  .card .rk{font-size:26px;} .card .st{font-size:27px;}
+  .card.sm{width:40px; height:56px;}
+  .card.sm .rk{font-size:15px;} .card.sm .st{font-size:16px;}
+  .seat{width:124px;}
+  .seat.me{width:236px;}
+  .seat .cards{min-height:60px;}
+  .seat.me .cards{min-height:108px;}
+  #board{gap:8px;}
+  #potArea{top:66%;}
+  #potChip{font-size:14px;}
+  .seat .betchip{font-size:12px;}
+}
+#rankPanel{
+  position:absolute; left:12px; top:50%; transform:translateY(-50%); width:172px; z-index:4;
+  background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.1); border-radius:12px;
+  padding:10px 8px; display:none; pointer-events:none;
+}
+@media (min-width:1080px){ #rankPanel{display:block;} }
+.rp-title{font-size:11px; color:var(--dim); font-weight:700; margin-bottom:6px; text-align:center; letter-spacing:1px;}
+.rp-row{display:flex; flex-direction:column; padding:3px 8px; border-radius:7px; line-height:1.3;}
+.rp-row .rp-nm{font-size:11.5px; font-weight:700; color:var(--text);}
+.rp-row .rp-ex{font-size:10.5px; color:var(--dim); letter-spacing:.5px;}
+.rp-row .rp-ex i{color:#ff8a7a; font-style:normal;}
+.rp-row.hit{background:rgba(232,182,76,.2); outline:1px solid rgba(232,182,76,.55);}
+.rp-row.hit .rp-nm{color:var(--gold);}
+/* ===== 칩 그래픽 ===== */
+.chips{display:inline-flex; align-items:center; flex:0 0 auto;}
+.chipc{
+  width:15px; height:15px; border-radius:50%; flex:0 0 auto; margin-left:-7px; box-sizing:border-box;
+  border:2.5px dashed rgba(255,255,255,.8); box-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+.chips .chipc:first-child{margin-left:0;}
+
 @media (orientation:portrait) and (max-width:620px){
   #table{top:42%; width:min(74%,340px); height:72%; aspect-ratio:auto;}
   #board{top:42%; gap:4px; width:264px; flex-wrap:wrap; justify-content:center;}
@@ -252,7 +289,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v7</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v8</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -298,6 +335,18 @@ button{font-family:inherit;}
       <div id="potArea"><span id="potChip"><span class="dot"></span><span id="potVal">팟 0</span></span></div>
     </div>
     <div id="seats"></div>
+    <div id="rankPanel">
+      <div class="rp-title">족보 · 높은 순</div>
+      <div class="rp-row" data-cat="8"><span class="rp-nm">스트레이트 플러시</span><span class="rp-ex">10♠ J♠ Q♠ K♠ A♠</span></div>
+      <div class="rp-row" data-cat="7"><span class="rp-nm">포카드</span><span class="rp-ex">Q♠ <i>Q♥ Q♦</i> Q♣ 9♠</span></div>
+      <div class="rp-row" data-cat="6"><span class="rp-nm">풀하우스</span><span class="rp-ex">J♠ <i>J♥</i> J♣ 8♠ <i>8♥</i></span></div>
+      <div class="rp-row" data-cat="5"><span class="rp-nm">플러시</span><span class="rp-ex"><i>A♦ J♦ 8♦ 6♦ 2♦</i></span></div>
+      <div class="rp-row" data-cat="4"><span class="rp-nm">스트레이트</span><span class="rp-ex">5♠ <i>6♥</i> 7♣ <i>8♦</i> 9♠</span></div>
+      <div class="rp-row" data-cat="3"><span class="rp-nm">트리플</span><span class="rp-ex">7♠ <i>7♥ 7♦</i></span></div>
+      <div class="rp-row" data-cat="2"><span class="rp-nm">투 페어</span><span class="rp-ex">K♠ <i>K♥</i> 9♠ 9♣</span></div>
+      <div class="rp-row" data-cat="1"><span class="rp-nm">원 페어</span><span class="rp-ex">A♠ <i>A♥</i></span></div>
+      <div class="rp-row" data-cat="0"><span class="rp-nm">하이카드</span><span class="rp-ex">A♠ (아무 조합 없음)</span></div>
+    </div>
     <div id="sdBanner"></div>
     <div id="toast"></div>
   </div>
@@ -397,7 +446,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v7';
+const VER='v8';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -1024,13 +1073,28 @@ function preDesc(){
   const hi=a.r>b.r?a:b, lo=a.r>b.r?b:a;
   return RANK_STR[hi.r]+'·'+RANK_STR[lo.r]+(a.s===b.s?' 수티드':' 오프수트');
 }
+const CHIP_DENOMS=[[1000,'#e8b64c'],[500,'#8b5cf6'],[100,'#3b82f6'],[50,'#d33b3b'],[10,'#9aa1ab']];
+function chipsHTML(v){
+  let html='', cnt=0;
+  for(const [d,col] of CHIP_DENOMS){
+    let n=Math.min(Math.floor(v/d),3); v%=d;
+    for(let i=0;i<n && cnt<6;i++,cnt++) html+=`<span class="chipc" style="background:${col}"></span>`;
+  }
+  if(!html) html='<span class="chipc" style="background:#9aa1ab"></span>';
+  return `<span class="chips">${html}</span>`;
+}
+function catOf(score){ let s=score; for(let i=0;i<5;i++) s=Math.floor(s/15); return s; }
+function highlightRank(cat){
+  document.querySelectorAll('#rankPanel .rp-row').forEach(r=>r.classList.toggle('hit', +r.dataset.cat===cat));
+}
 let helpKey='';
 function updateHelper(){
   const el=$('helpBar');
   const p=st && seatOf(myPid);
   const ok = st && st.status==='playing' && p && p.inHand && !p.folded && myHoleHand===st.handNo && myHole.length===2;
   el.classList.toggle('hiddenv', !ok);
-  if(!ok){ helpKey=''; return; }
+  if(!ok){ helpKey=''; highlightRank(-1); return; }
+  highlightRank(st.board.length ? catOf(evaluate7(myHole.concat(st.board))) : (myHole[0].r===myHole[1].r?1:0));
   const opps=st.seats.filter(q=>q.inHand && !q.folded && q.uid!==myPid).length;
   const myTurn=st.turnUid===myPid;
   const toCall=Math.max(0, st.currentBet-(p.bet||0));
@@ -1135,7 +1199,7 @@ function renderTable(){
     el.querySelector('.ch').textContent=p.out?'탈락':fmt(p.chips);
     const bc=el.querySelector('.betchip');
     bc.classList.toggle('show', p.bet>0);
-    el.querySelector('.bv').textContent=fmt(p.bet);
+    if (bc.dataset.b!==String(p.bet)){ bc.dataset.b=String(p.bet); bc.innerHTML=chipsHTML(p.bet)+`<span class="bv">${fmt(p.bet)}</span>`; }
     el.querySelector('.dbtn').classList.toggle('show', st.seats[st.dealerIdx]===p && p.inHand);
     const stEl=el.querySelector('.status');
     if (p.inHand && p.folded){ stEl.className='status show fold'; stEl.textContent='폴드'; }
@@ -1165,8 +1229,9 @@ function renderTable(){
   const bKey=(st.board||[]).map(c=>c.r+'_'+c.s).join(',')+'#'+st.handNo;
   if (b.dataset.key!==bKey){ b.dataset.key=bKey; b.innerHTML=''; (st.board||[]).forEach(c=>b.appendChild(cardEl(c,false))); }
   const potShow=(st.pot||0)+seats.reduce((s,p)=>s+(p.bet||0),0);
-  $('potVal').textContent='팟 '+fmt(potShow);
-  $('potChip').style.visibility=potShow>0?'visible':'hidden';
+  const pc=$('potChip');
+  if (pc.dataset.b!==String(potShow)){ pc.dataset.b=String(potShow); pc.innerHTML=chipsHTML(potShow)+`<span id="potVal">팟 ${fmt(potShow)}</span>`; }
+  pc.style.visibility=potShow>0?'visible':'hidden';
   const spec=myIdx<0?' · 관전 중':'';
   $('stateMsg').textContent =
     st.status==='playing' ? `핸드 #${st.handNo} · ${STREET_KO[st.street]||''} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}${spec}`
