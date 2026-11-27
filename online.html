@@ -243,7 +243,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤</h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v3</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -385,12 +385,23 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-/* STUN + 무료 TURN(중계) — 모바일 통신사 NAT에서도 연결되도록 */
+const VER='v3';
+/* STUN + TURN(중계) — 모바일 통신사 NAT에서도 연결되도록
+ * 연결이 계속 안 되면: https://dashboard.metered.ca/signup 에서 무료 가입 후
+ * 아래 두 값을 채우면 전용 TURN 중계 서버가 자동 적용됨 (월 20GB 무료) */
+const METERED_DOMAIN='';  // 예: 'myapp.metered.live'
+const METERED_KEY='';     // 대시보드의 API Key
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'] },
   { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
     username:'openrelayproject', credential:'openrelayproject' },
 ]}};
+if (METERED_DOMAIN && METERED_KEY){
+  fetch('https://'+METERED_DOMAIN+'/api/v1/turn/credentials?apiKey='+encodeURIComponent(METERED_KEY))
+    .then(r=>r.json())
+    .then(ice=>{ if(Array.isArray(ice)&&ice.length) PEER_OPTS.config.iceServers=ice; })
+    .catch(()=>{});
+}
 const TURN_MS=45000, NEXT_MS=7000;
 const CFG={startChips:10000, sb:50, bb:100};
 let peer=null, hostConn=null;      // 클라이언트: 방장과의 연결
@@ -442,7 +453,7 @@ function nick(){
 /* ==================== 호스트: 방 만들기 ==================== */
 $('btnCreate').onclick = () => {
   myName=nick(); if(!myName){ note('닉네임을 입력해 주세요.'); return; }
-  note(''); $('btnCreate').disabled=true;
+  note('연결 서버에 접속 중…'); $('btnCreate').disabled=true;
   createRoom(0);
 };
 function createRoom(attempt){
@@ -452,6 +463,7 @@ function createRoom(attempt){
   const fail = (why)=>{ try{ peer.destroy(); }catch{} createRoomRetry(attempt, why); };
   let opened=false;
   peer.on('open', ()=>{
+    note('');
     opened=true; isHost=true; myPid=PFX+code;
     members={}; joinOrder=[];
     members[myPid]={nick:myName, conn:null, online:true};
@@ -571,7 +583,7 @@ $('btnJoin').onclick = () => {
   myName=nick(); if(!myName){ note('닉네임을 입력해 주세요.'); return; }
   const c=$('codeInput').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{5}$/.test(c)){ note('방 코드는 5자리예요. 예: KQ7MA'); return; }
-  note(''); $('btnJoin').disabled=true;
+  note('연결 서버에 접속 중…'); $('btnJoin').disabled=true;
   code=c; joinRoom();
 };
 function joinRoom(){
@@ -580,10 +592,11 @@ function joinRoom(){
   const giveup=(msg)=>{ note(msg); $('btnJoin').disabled=false; try{ peer.destroy(); }catch{} };
   peer.on('open', ()=>{
     myPid=peer.id;
+    note('방장에게 연결 중… (1/3)');
     connectHost(false);
   });
   peer.on('error', e=>{
-    if (e.type==='peer-unavailable') giveup('그 코드의 방을 찾을 수 없어요. 방장이 방을 열어둔 상태인지 확인해 주세요.');
+    if (e.type==='peer-unavailable') giveup('코드 '+code+' 방을 찾을 수 없어요. ① 방 코드를 다시 확인하고 ② 방장이 지금 방 화면을 켜둔 상태인지 확인해 주세요. (방장이 화면을 닫으면 방도 사라져요)');
     else if (!opened) giveup('연결에 실패했어요 ('+e.type+'). 잠시 후 다시 시도해 주세요.');
   });
   peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch{} });
@@ -591,9 +604,15 @@ function joinRoom(){
     hostConn=peer.connect(PFX+code, {reliable:true});
     const to=setTimeout(()=>{
       if (opened || isReconnect) return;
+      let iceHint='';
+      try{
+        const s=hostConn.peerConnection && hostConn.peerConnection.iceConnectionState;
+        if (s==='failed' || s==='checking' || s==='disconnected')
+          iceHint=' 지금 네트워크가 P2P 연결을 막고 있는 것 같아요 — 와이파이↔모바일데이터를 서로 바꿔서 다시 시도해 보세요.';
+      }catch{}
       try{ hostConn.close(); }catch{}
       if (++tries < 3){ note('연결 시도 중… ('+(tries+1)+'/3)'); connectHost(false); }
-      else giveup('방장과 연결하지 못했어요. 방장이 방을 켜둔 상태인지 확인하고, 안 되면 둘 다 새로고침 후 다시 시도해 보세요. (와이파이↔데이터 전환도 도움이 돼요)');
+      else giveup('방장과 연결하지 못했어요.'+(iceHint||' 둘 다 화면을 완전히 새로고침한 뒤(또는 시크릿 탭에서 열기) 다시 시도해 보세요. 와이파이↔데이터 전환도 도움이 돼요.'));
     }, 15000);
     hostConn.on('open', ()=>{
       opened=true; clearTimeout(to); reconnTries=0;
