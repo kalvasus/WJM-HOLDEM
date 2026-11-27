@@ -98,7 +98,8 @@ button{font-family:inherit;}
   width:min(80%,760px); aspect-ratio:1.75/1;
   background:radial-gradient(ellipse at 50% 40%, #2a8a52 0%, var(--felt) 45%, var(--felt-dark) 100%);
   border-radius:50%/50%;
-  box-shadow:0 0 0 12px var(--rail), 0 0 0 14px var(--rail-dark), 0 22px 56px rgba(0,0,0,.6), inset 0 0 55px rgba(0,0,0,.35);
+  box-shadow:0 0 0 12px var(--rail), 0 0 0 14px var(--rail-dark), 0 30px 70px rgba(0,0,0,.65),
+    inset 0 14px 30px rgba(255,255,255,.07), inset 0 -22px 45px rgba(0,0,0,.5), inset 0 0 55px rgba(0,0,0,.3);
 }
 #table::before{content:""; position:absolute; inset:9%; border-radius:50%/50%; border:2px solid rgba(255,255,255,.1);}
 #board{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); display:flex; gap:6px; min-height:64px; align-items:center;}
@@ -114,9 +115,11 @@ button{font-family:inherit;}
   overflow:hidden; text-overflow:ellipsis;
 }
 .card{
-  width:54px; height:76px; border-radius:7px; background:#f7f5ee; color:#222;
+  width:54px; height:76px; border-radius:7px; color:#222;
+  background:linear-gradient(165deg,#fffdf4 0%,#f4f1e6 70%,#e9e5d6 100%);
   display:flex; flex-direction:column; justify-content:space-between; padding:5px 6px; font-weight:700;
-  box-shadow:0 3px 8px rgba(0,0,0,.45); animation:dealIn .25s ease-out;
+  border-bottom:2px solid #cfc9b6;
+  box-shadow:0 6px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.8); animation:dealIn .25s ease-out;
 }
 @keyframes dealIn{from{transform:translateY(-12px) scale(.86); opacity:0;} to{transform:none; opacity:1;}}
 @media (prefers-reduced-motion: reduce){ .card{animation:none;} }
@@ -201,13 +204,21 @@ button{font-family:inherit;}
 #logBody{flex:1; overflow-y:auto; padding:9px 14px; font-size:12px; line-height:1.7; color:#cdd6e4;}
 #sdBanner{
   position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); z-index:25;
-  background:rgba(10,13,20,.94); border:1px solid rgba(232,182,76,.45); border-radius:14px;
-  padding:11px 15px; display:none; flex-direction:column; gap:5px; box-shadow:0 12px 40px rgba(0,0,0,.65);
-  max-width:min(92%,420px); cursor:pointer;
+  background:rgba(10,13,20,.96); border:1.5px solid rgba(232,182,76,.55); border-radius:18px;
+  padding:16px 22px; display:none; flex-direction:column; gap:7px;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.52), 0 16px 60px rgba(0,0,0,.8), 0 0 44px rgba(232,182,76,.25);
+  max-width:min(94%,560px); cursor:pointer;
 }
-#sdBanner.show{display:flex;}
-#sdBanner .t{font-size:10.5px; color:var(--dim); text-align:center;}
-.sdrow{display:flex; align-items:center; gap:9px; font-size:12.5px; padding:3px 7px; border-radius:8px;}
+#sdBanner.show{display:flex; animation:sdPop .55s cubic-bezier(.2,1.4,.4,1);}
+@keyframes sdPop{0%{transform:translate(-50%,-50%) scale(.45); opacity:0;} 70%{transform:translate(-50%,-50%) scale(1.07); opacity:1;} 100%{transform:translate(-50%,-50%) scale(1);}}
+.sd-trophy{font-size:46px; text-align:center; line-height:1.1; animation:sdTro .9s ease-in-out infinite alternate;}
+@keyframes sdTro{from{transform:scale(1) rotate(-4deg);} to{transform:scale(1.16) rotate(4deg);}}
+@media (prefers-reduced-motion: reduce){ #sdBanner.show,.sd-trophy{animation:none;} }
+.sd-win{font-size:26px; font-weight:900; color:var(--gold); text-align:center; line-height:1.25; text-shadow:0 0 20px rgba(232,182,76,.65);}
+.sd-handnm{font-size:16px; font-weight:800; color:#fff; text-align:center;}
+.sd-pot{font-size:14.5px; color:#ffe9a8; text-align:center; font-weight:700;}
+#sdBanner .t{font-size:11px; color:var(--dim); text-align:center;}
+.sdrow{display:flex; align-items:center; gap:10px; font-size:14px; padding:4px 9px; border-radius:9px;}
 .sdrow.w{background:rgba(232,182,76,.14); border:1px solid rgba(232,182,76,.35);}
 .sdrow.w .hd{color:var(--gold); font-weight:800;}
 .sdrow.l{opacity:.6;}
@@ -240,29 +251,87 @@ button{font-family:inherit;}
   .seat.me .cards{min-height:108px;}
   #board{gap:8px;}
   #potArea{top:66%;}
-  #potChip{font-size:14px;}
-  .seat .betchip{font-size:12px;}
+  #potChip{font-size:17px; padding:6px 17px;}
+  .cstack{width:30px;}
+  .c3d{width:30px; height:19px;}
+  .seat .betchip{font-size:14px; padding:3px 10px;}
+  #topbar h1{font-size:20px;}
+  .tbtn{font-size:14px; padding:9px 15px;}
+  #roomBadge{font-size:14px;}
+  #stateMsg{font-size:16px; padding:7px 20px;}
+  .seat .plate{padding:7px 12px 8px; border-radius:12px;}
+  .seat .nm{font-size:15px;}
+  .seat .ch{font-size:14px;}
+  .seat .status{font-size:12px; padding:3px 10px; top:-12px;}
+  #helpBar{font-size:15.5px; max-width:760px; padding:9px 14px;}
+  #actionMsg{font-size:15px;}
+  #actionBar{gap:9px; min-height:106px;}
+  .abtn{font-size:17px;}
+  #btnRow .abtn{max-width:280px; padding:15px 8px;}
+  .qbtn{font-size:14px; padding:10px 0; max-width:132px;}
+  #raiseAmt{font-size:16px; min-width:108px;}
+  .mcard{font-size:15px; padding:2px 6px;}
+  #toast{font-size:19px;}
+  .sd-trophy{font-size:60px;}
+  .sd-win{font-size:36px;}
+  .sd-handnm{font-size:20px;}
+  .sd-pot{font-size:17px;}
+  .sdrow{font-size:16px;}
+  .sdrow .nm2{min-width:95px;}
+  #sdBanner{padding:20px 30px; gap:9px;}
+  .lbox h2{font-size:24px;}
+  .lbox .sub{font-size:14.5px;}
+  .lfield input{font-size:17px;}
+  .lfield label{font-size:13px;}
+  #inviteCode{font-size:34px;}
+  .wrow{font-size:15px;}
+  #lobbyNote{font-size:14px;}
+  #waitSub{font-size:14px;}
 }
 #rankPanel{
-  position:absolute; left:12px; top:50%; transform:translateY(-50%); width:172px; z-index:4;
-  background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.1); border-radius:12px;
-  padding:10px 8px; display:none; pointer-events:none;
+  position:absolute; left:12px; top:50%; transform:translateY(-50%); width:216px; z-index:4;
+  background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.1); border-radius:14px;
+  padding:12px 10px; display:none; pointer-events:none; max-height:96%; overflow:hidden;
 }
-@media (min-width:1080px){ #rankPanel{display:block;} }
-.rp-title{font-size:11px; color:var(--dim); font-weight:700; margin-bottom:6px; text-align:center; letter-spacing:1px;}
-.rp-row{display:flex; flex-direction:column; padding:3px 8px; border-radius:7px; line-height:1.3;}
-.rp-row .rp-nm{font-size:11.5px; font-weight:700; color:var(--text);}
-.rp-row .rp-ex{font-size:10.5px; color:var(--dim); letter-spacing:.5px;}
-.rp-row .rp-ex i{color:#ff8a7a; font-style:normal;}
-.rp-row.hit{background:rgba(232,182,76,.2); outline:1px solid rgba(232,182,76,.55);}
+@media (min-width:1150px){ #rankPanel{display:block;} }
+.rp-title{font-size:12px; color:var(--dim); font-weight:700; margin-bottom:7px; text-align:center; letter-spacing:1px;}
+.rp-row{display:flex; flex-direction:column; gap:3px; padding:5px 8px; border-radius:9px;}
+.rp-row .rp-nm{font-size:12.5px; font-weight:700; color:var(--text); line-height:1.2;}
+.rp-cards{display:flex; gap:3px;}
+.rpc{
+  width:30px; height:42px; background:#f7f5ee; border-radius:5px; color:#222;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  font-weight:800; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.45); flex:0 0 auto;
+}
+.rpc b{font-size:12px; font-weight:800;}
+.rpc i{font-style:normal; font-size:12px;}
+.rpc.red{color:#c62b2b;}
+.rpc.dim{opacity:.38;}
+.rp-row.hit{background:rgba(232,182,76,.22); outline:1.5px solid rgba(232,182,76,.6);}
 .rp-row.hit .rp-nm{color:var(--gold);}
-/* ===== 칩 그래픽 ===== */
-.chips{display:inline-flex; align-items:center; flex:0 0 auto;}
-.chipc{
-  width:15px; height:15px; border-radius:50%; flex:0 0 auto; margin-left:-7px; box-sizing:border-box;
-  border:2.5px dashed rgba(255,255,255,.8); box-shadow:0 1px 3px rgba(0,0,0,.55);
+@media (max-height:820px){
+  .rpc{width:26px; height:36px;}
+  .rpc b,.rpc i{font-size:10.5px;}
+  .rp-row{padding:3.5px 7px; gap:2px;}
+  .rp-row .rp-nm{font-size:11.5px;}
 }
-.chips .chipc:first-child{margin-left:0;}
+/* ===== 3D 칩 ===== */
+.chips{display:inline-flex; align-items:flex-end; gap:4px; flex:0 0 auto;}
+.cstack{position:relative; width:28px; display:inline-block;}
+.c3d{
+  position:absolute; left:0; bottom:0; width:28px; height:18px; border-radius:50%; box-sizing:border-box;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.45), rgba(255,255,255,0) 55%),
+    repeating-conic-gradient(#f2efe6 0 16deg, var(--c,#3b82f6) 16deg 60deg);
+  box-shadow:0 3px 0 var(--cd,#1e4f9e), 0 5px 6px rgba(0,0,0,.55);
+  border:1px solid rgba(0,0,0,.4);
+}
+.c3d::after{
+  content:""; position:absolute; inset:20% 24%; border-radius:50%; box-sizing:border-box;
+  background:var(--c,#3b82f6); border:1.5px dashed rgba(255,255,255,.8);
+}
+.c3d.fly{left:auto; bottom:auto; top:0; z-index:35; pointer-events:none; will-change:transform;}
+@media (max-width:620px){ .cstack{width:21px;} .c3d{width:21px; height:13px; box-shadow:0 2px 0 var(--cd,#1e4f9e), 0 4px 4px rgba(0,0,0,.5);} }
 
 @media (orientation:portrait) and (max-width:620px){
   #table{top:42%; width:min(74%,340px); height:72%; aspect-ratio:auto;}
@@ -289,7 +358,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v8</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v11</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -335,18 +404,7 @@ button{font-family:inherit;}
       <div id="potArea"><span id="potChip"><span class="dot"></span><span id="potVal">팟 0</span></span></div>
     </div>
     <div id="seats"></div>
-    <div id="rankPanel">
-      <div class="rp-title">족보 · 높은 순</div>
-      <div class="rp-row" data-cat="8"><span class="rp-nm">스트레이트 플러시</span><span class="rp-ex">10♠ J♠ Q♠ K♠ A♠</span></div>
-      <div class="rp-row" data-cat="7"><span class="rp-nm">포카드</span><span class="rp-ex">Q♠ <i>Q♥ Q♦</i> Q♣ 9♠</span></div>
-      <div class="rp-row" data-cat="6"><span class="rp-nm">풀하우스</span><span class="rp-ex">J♠ <i>J♥</i> J♣ 8♠ <i>8♥</i></span></div>
-      <div class="rp-row" data-cat="5"><span class="rp-nm">플러시</span><span class="rp-ex"><i>A♦ J♦ 8♦ 6♦ 2♦</i></span></div>
-      <div class="rp-row" data-cat="4"><span class="rp-nm">스트레이트</span><span class="rp-ex">5♠ <i>6♥</i> 7♣ <i>8♦</i> 9♠</span></div>
-      <div class="rp-row" data-cat="3"><span class="rp-nm">트리플</span><span class="rp-ex">7♠ <i>7♥ 7♦</i></span></div>
-      <div class="rp-row" data-cat="2"><span class="rp-nm">투 페어</span><span class="rp-ex">K♠ <i>K♥</i> 9♠ 9♣</span></div>
-      <div class="rp-row" data-cat="1"><span class="rp-nm">원 페어</span><span class="rp-ex">A♠ <i>A♥</i></span></div>
-      <div class="rp-row" data-cat="0"><span class="rp-nm">하이카드</span><span class="rp-ex">A♠ (아무 조합 없음)</span></div>
-    </div>
+    <div id="rankPanel"><div class="rp-title">족보 · 높은 순</div></div>
     <div id="sdBanner"></div>
     <div id="toast"></div>
   </div>
@@ -446,7 +504,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v8';
+const VER='v11';
 /* 전용 TURN 중계 서버 (metered.ca, wjmholdem 워크스페이스) — 통신사·와이파이 무관하게 연결 */
 const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80'] },
@@ -1073,17 +1131,67 @@ function preDesc(){
   const hi=a.r>b.r?a:b, lo=a.r>b.r?b:a;
   return RANK_STR[hi.r]+'·'+RANK_STR[lo.r]+(a.s===b.s?' 수티드':' 오프수트');
 }
-const CHIP_DENOMS=[[1000,'#e8b64c'],[500,'#8b5cf6'],[100,'#3b82f6'],[50,'#d33b3b'],[10,'#9aa1ab']];
+const CHIP_DENOMS=[[1000,'#e8b64c','#8a6416'],[500,'#8b5cf6','#4c2a96'],[100,'#3b82f6','#1e4f9e'],[50,'#d33b3b','#7e1d1d'],[10,'#9aa1ab','#565c64']];
 function chipsHTML(v){
-  let html='', cnt=0;
-  for(const [d,col] of CHIP_DENOMS){
+  const parts=[];
+  for(const [d,col,dark] of CHIP_DENOMS){
     let n=Math.min(Math.floor(v/d),3); v%=d;
-    for(let i=0;i<n && cnt<6;i++,cnt++) html+=`<span class="chipc" style="background:${col}"></span>`;
+    if(n>0){
+      let s='';
+      for(let i=0;i<n;i++) s+=`<i class="c3d" style="--c:${col};--cd:${dark};bottom:${i*5}px"></i>`;
+      parts.push(`<span class="cstack" style="height:${18+(n-1)*5}px">${s}</span>`);
+    }
   }
-  if(!html) html='<span class="chipc" style="background:#9aa1ab"></span>';
-  return `<span class="chips">${html}</span>`;
+  if(!parts.length) parts.push(`<span class="cstack" style="height:18px"><i class="c3d" style="--c:#9aa1ab;--cd:#565c64"></i></span>`);
+  return `<span class="chips">${parts.join('')}</span>`;
+}
+/* 칩 던지기/수거 이펙트 */
+function flyChips(f, t, amt){
+  try{
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!f || !t || !f.width || !t.width) return;
+    const wrap=$('tableWrap'), wr=wrap.getBoundingClientRect();
+    const denom=CHIP_DENOMS.find(d=>amt>=d[0])||CHIP_DENOMS[CHIP_DENOMS.length-1];
+    const n = amt>=1000?3 : amt>=300?2 : 1;
+    const x0=f.left+f.width/2-wr.left-14, y0=f.top+f.height/2-wr.top-9;
+    for(let i=0;i<n;i++){
+      const c=document.createElement('i');
+      c.className='c3d fly';
+      c.style.setProperty('--c',denom[1]); c.style.setProperty('--cd',denom[2]);
+      wrap.appendChild(c);
+      const x1=t.left+t.width/2-wr.left-14+(i-1)*8, y1=t.top+t.height/2-wr.top-9;
+      c.animate([
+        {transform:`translate(${x0}px,${y0}px) rotate(0deg) scale(.9)`, opacity:.95},
+        {transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-44}px) rotate(230deg) scale(1.25)`, offset:.55, opacity:1},
+        {transform:`translate(${x1}px,${y1}px) rotate(360deg) scale(1)`, opacity:1}
+      ],{duration:430+i*60, delay:i*75, easing:'cubic-bezier(.3,.6,.3,1)'}).onfinish=()=>c.remove();
+    }
+  }catch(e){}
 }
 function catOf(score){ let s=score; for(let i=0;i<5;i++) s=Math.floor(s/15); return s; }
+/* 족보 패널: 실제 카드 그림으로 생성 (흐린 카드 = 족보와 무관한 킥커) */
+(function buildRankPanel(){
+  const EX=[
+    [8,'스트레이트 플러시',[['10',0,1],['J',0,1],['Q',0,1],['K',0,1],['A',0,1]]],
+    [7,'포카드',[['Q',0,1],['Q',1,1],['Q',2,1],['Q',3,1],['9',0,0]]],
+    [6,'풀하우스',[['J',0,1],['J',1,1],['J',3,1],['8',0,1],['8',1,1]]],
+    [5,'플러시',[['A',2,1],['J',2,1],['8',2,1],['6',2,1],['2',2,1]]],
+    [4,'스트레이트',[['5',0,1],['6',1,1],['7',3,1],['8',2,1],['9',0,1]]],
+    [3,'트리플',[['7',0,1],['7',1,1],['7',2,1],['K',0,0],['2',3,0]]],
+    [2,'투 페어',[['K',0,1],['K',1,1],['9',0,1],['9',3,1],['A',2,0]]],
+    [1,'원 페어',[['A',0,1],['A',1,1],['J',2,0],['7',3,0],['3',0,0]]],
+    [0,'하이카드',[['A',0,1],['K',2,0],['9',1,0],['6',3,0],['2',0,0]]],
+  ];
+  const panel=$('rankPanel');
+  EX.forEach(([cat,nm,cards])=>{
+    const row=document.createElement('div');
+    row.className='rp-row'; row.dataset.cat=cat;
+    row.innerHTML=`<span class="rp-nm">${nm}</span><span class="rp-cards">${
+      cards.map(([r,s,core])=>`<span class="rpc${(s===1||s===2)?' red':''}${core?'':' dim'}"><b>${r}</b><i>${SUITS[s]}</i></span>`).join('')
+    }</span>`;
+    panel.appendChild(row);
+  });
+})();
 function highlightRank(cat){
   document.querySelectorAll('#rankPanel .rp-row').forEach(r=>r.classList.toggle('hit', +r.dataset.cat===cat));
 }
@@ -1198,8 +1306,15 @@ function renderTable(){
     el.querySelector('.nm').textContent=(p.uid===myPid?'🙂 ':'')+p.nick;
     el.querySelector('.ch').textContent=p.out?'탈락':fmt(p.chips);
     const bc=el.querySelector('.betchip');
-    bc.classList.toggle('show', p.bet>0);
-    if (bc.dataset.b!==String(p.bet)){ bc.dataset.b=String(p.bet); bc.innerHTML=chipsHTML(p.bet)+`<span class="bv">${fmt(p.bet)}</span>`; }
+    if (bc.dataset.b!==String(p.bet)){
+      const prevB=+(bc.dataset.b||0);
+      const fromRect = prevB>0 ? bc.getBoundingClientRect() : null;
+      bc.dataset.b=String(p.bet);
+      bc.innerHTML=chipsHTML(p.bet)+`<span class="bv">${fmt(p.bet)}</span>`;
+      bc.classList.toggle('show', p.bet>0);
+      if (p.bet>prevB) flyChips(el.getBoundingClientRect(), bc.getBoundingClientRect(), p.bet-prevB);
+      else if (p.bet===0 && prevB>0 && fromRect) flyChips(fromRect, $('potChip').getBoundingClientRect(), prevB);
+    } else bc.classList.toggle('show', p.bet>0);
     el.querySelector('.dbtn').classList.toggle('show', st.seats[st.dealerIdx]===p && p.inHand);
     const stEl=el.querySelector('.status');
     if (p.inHand && p.folded){ stEl.className='status show fold'; stEl.textContent='폴드'; }
@@ -1238,15 +1353,26 @@ function renderTable(){
     : st.status==='showdown' ? (st.result?st.result.text:'')
     : st.status==='ended' ? (st.result?st.result.text:'게임 종료') : '';
   const sd=$('sdBanner');
-  if (st.status==='showdown' && st.result && st.result.reveal){
-    const rows=Object.entries(st.result.reveal).map(([uid,r])=>{
+  if ((st.status==='showdown'||st.status==='ended') && st.result){
+    const winNames=(st.result.winners||[]).map(u=>{const q=seatOf(u); return q?q.nick:'?';});
+    const rv=st.result.reveal;
+    const whand=rv && st.result.winners.length ? ((rv[st.result.winners[0]]||{}).name||'') : '';
+    const rows=rv?Object.entries(rv).map(([uid,r])=>{
       const p=seatOf(uid); const win=st.result.winners.includes(uid);
       return `<div class="sdrow ${win?'w':'l'}"><span class="nm2">${win?'🏆 ':''}${esc(p?p.nick:'?')}</span>
         <span>${r.cards.map(mini).join('')}</span><span class="hd">${esc(r.name)}</span></div>`;
-    }).join('');
-    sd.innerHTML='<div class="t">쇼다운 결과 (탭해서 닫기)</div>'+rows;
-    sd.classList.add('show');
-  } else if (st.status!=='showdown') sd.classList.remove('show');
+    }).join(''):'';
+    const sdKey=st.handNo+'|'+st.status+'|'+st.result.text;
+    if (sd.dataset.k!==sdKey){
+      sd.dataset.k=sdKey;
+      sd.innerHTML=`<div class="sd-trophy">${st.status==='ended'?'👑':'🏆'}</div>`
+        +(winNames.length?`<div class="sd-win">${esc(winNames.join(' · '))}</div>`:'')
+        +(whand?`<div class="sd-handnm">${esc(whand)}</div>`:'')
+        +`<div class="sd-pot">${esc(st.result.text)}</div>`+rows
+        +'<div class="t">탭해서 닫기</div>';
+      sd.classList.add('show');
+    }
+  } else { sd.classList.remove('show'); sd.dataset.k=''; }
   $('logBody').innerHTML=(st.log||[]).map(esc).join('<br>');
   $('logBody').scrollTop=1e9;
   renderActions();
