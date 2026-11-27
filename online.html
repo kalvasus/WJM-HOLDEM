@@ -73,7 +73,8 @@ button{font-family:inherit;}
 .btnrow .abtn{min-width:0;}
 .ldiv{display:flex; align-items:center; gap:10px; color:var(--dim); font-size:11px; margin:16px 0;}
 .ldiv::before,.ldiv::after{content:""; flex:1; height:1px; background:rgba(255,255,255,.1);}
-#lobbyNote{font-size:12px; color:var(--warn); margin-top:12px; line-height:1.6;}
+#lobbyNote{font-size:12px; color:var(--warn); margin-top:12px; line-height:1.6; white-space:pre-line;}
+#btnDiag{background:none; border:none; color:#8fa8d9; font-size:12px; text-decoration:underline; cursor:pointer; margin-top:10px; padding:4px;}
 #waitList{display:flex; flex-direction:column; gap:7px; margin:14px 0;}
 .wrow{
   display:flex; align-items:center; gap:10px; background:var(--panel2);
@@ -243,7 +244,7 @@ button{font-family:inherit;}
 
 <div id="lobby">
   <div class="lbox" id="lobbyBox">
-    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v3</span></h2>
+    <h2>♠ 친구들과 온라인 홀덤 <span style="font-size:11px;font-weight:400;opacity:.45;vertical-align:middle">v4</span></h2>
     <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
     <div class="lfield">
       <label for="nickInput">닉네임</label>
@@ -257,11 +258,13 @@ button{font-family:inherit;}
     </div>
     <button class="abtn blue" id="btnJoin">입장하기</button>
     <div id="lobbyNote"></div>
+    <button id="btnDiag">연결이 안 되나요? 연결 진단 실행</button>
   </div>
 
   <div class="lbox hiddenv" id="waitBox">
     <h2>🪑 대기실</h2>
     <div class="sub" id="waitSub">친구들이 들어오면 아래 목록에 나타나요.</div>
+    <div class="sub" style="color:var(--warn)">📱 휴대폰은 이 화면을 켜둔 상태여야 친구가 들어올 수 있어요. 탭을 바꾸거나 화면이 꺼지면 방이 응답하지 않아요.</div>
     <div id="inviteBox">
       <div class="t">아래 버튼으로 <b>초대 링크</b>를 복사해 친구에게 보내세요. 링크를 열면 코드가 자동 입력돼요.</div>
       <div id="inviteCode"></div>
@@ -385,7 +388,7 @@ function handName(score){
 
 /* ==================== 전역 ==================== */
 const PFX='wjm-hl-';
-const VER='v3';
+const VER='v4';
 /* STUN + TURN(중계) — 모바일 통신사 NAT에서도 연결되도록
  * 연결이 계속 안 되면: https://dashboard.metered.ca/signup 에서 무료 가입 후
  * 아래 두 값을 채우면 전용 TURN 중계 서버가 자동 적용됨 (월 20GB 무료) */
@@ -449,6 +452,52 @@ function nick(){
     $('btnCreate').disabled=$('btnJoin').disabled=true;
   }
 })();
+
+/* ==================== 연결 진단 ==================== */
+$('btnDiag').onclick = async () => {
+  const b=$('btnDiag'); b.disabled=true; b.textContent='진단 중…';
+  const out=[]; const show=()=>note(out.join('\n'));
+
+  // ① 신호 서버(브로커): Peer가 ID를 받아오는지
+  out.push('① 신호 서버: 확인 중…'); show();
+  const brokerOk = await new Promise(res=>{
+    let done=false, p=null;
+    const end=v=>{ if(done) return; done=true; try{ p&&p.destroy(); }catch{} res(v); };
+    try{ p=new Peer(PEER_OPTS); }catch{ return end(false); }
+    setTimeout(()=>end(false), 8000);
+    p.on('open', ()=>end(true));
+    p.on('error', ()=>end(false));
+  });
+  out[0]='① 신호 서버: '+(brokerOk?'정상 ✓':'실패 ✗');
+  show();
+
+  // ②③ STUN(외부 주소 확인) / TURN(중계) 후보 수집
+  out.push('② 외부 연결(STUN): 확인 중…'); show();
+  const cand = await new Promise(res=>{
+    const got={srflx:false, relay:false};
+    let pc=null;
+    try{ pc=new RTCPeerConnection(PEER_OPTS.config); }catch{ return res(got); }
+    try{ pc.createDataChannel('d'); }catch{}
+    pc.onicecandidate=e=>{
+      if(!e.candidate) return;
+      const c=e.candidate.candidate||'';
+      if(c.indexOf(' srflx ')>=0) got.srflx=true;
+      if(c.indexOf(' relay ')>=0) got.relay=true;
+    };
+    pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>{});
+    setTimeout(()=>{ try{ pc.close(); }catch{} res(got); }, 9000);
+  });
+  out[1]='② 외부 연결(STUN): '+(cand.srflx?'정상 ✓':'실패 ✗');
+  out.push('③ 중계 서버(TURN): '+(cand.relay?'정상 ✓':'응답 없음 ✗'));
+
+  // 종합 판정
+  if (!brokerOk) out.push('→ 신호 서버가 막혀 있어요. 같은 기기에서도 연결이 안 되는 원인이에요. 다른 네트워크(와이파이↔데이터)로 바꾸거나, 이 진단 결과를 알려주세요.');
+  else if (!cand.srflx) out.push('→ 이 네트워크가 외부 연결을 막고 있어요. 와이파이↔데이터를 바꿔 다시 진단해 보세요.');
+  else if (!cand.relay) out.push('→ 신호는 정상, 중계 서버만 응답이 없어요. 같은 와이파이끼리는 연결되지만 서로 다른 통신사 간에는 실패할 수 있어요.');
+  else out.push('→ 모두 정상이에요! 그래도 안 되면 상대방 기기에서도 진단을 실행해 비교해 보세요.');
+  show();
+  b.disabled=false; b.textContent='연결이 안 되나요? 연결 진단 실행';
+};
 
 /* ==================== 호스트: 방 만들기 ==================== */
 $('btnCreate').onclick = () => {
