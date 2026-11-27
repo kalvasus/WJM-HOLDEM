@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>홀덤 라운지 — 친구와 온라인</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#12151c; --felt:#1a6b3c; --felt-dark:#0e4a27; --rail:#5a3a22; --rail-dark:#3d2715;
+  --panel:#1c212b; --panel2:#242b38; --text:#e8eaf0; --dim:#9aa3b5;
+  --gold:#e8b64c; --red:#e05252; --blue:#4c9be8; --green:#4ce88a; --warn:#ffb23e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  background:radial-gradient(1100px 650px at 50% 18%, #1b2230 0%, var(--bg) 62%);
+  color:var(--text); font-family:'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none;
+}
+button{font-family:inherit;}
+.hiddenv{display:none!important;}
+#topbar{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  background:rgba(0,0,0,.25); border-bottom:1px solid rgba(255,255,255,.06); flex:0 0 auto; z-index:30;
+}
+#topbar h1{font-size:15px; font-weight:700; letter-spacing:.4px;}
+#topbar h1 .sp{color:var(--gold);}
+#roomBadge{
+  font-size:12px; color:var(--gold); font-weight:700; background:rgba(232,182,76,.12);
+  border:1px solid rgba(232,182,76,.4); padding:3px 10px; border-radius:12px; letter-spacing:1px;
+}
+#topbar .spacer{flex:1;}
+#connDot{width:9px; height:9px; border-radius:50%; background:#777; flex:0 0 auto;}
+#connDot.on{background:var(--green); box-shadow:0 0 6px rgba(76,232,138,.8);}
+.tbtn{
+  background:var(--panel2); color:var(--text); border:1px solid rgba(255,255,255,.12);
+  border-radius:8px; padding:6px 11px; font-size:12px; cursor:pointer;
+}
+.tbtn:hover{background:#2e3748;}
+.tbtn:focus-visible,.abtn:focus-visible,.qbtn:focus-visible{outline:2px solid var(--gold); outline-offset:1px;}
+#lobby{flex:1; display:flex; align-items:center; justify-content:center; overflow-y:auto;
+  padding-block:20px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));}
+.lbox{
+  width:min(440px,100%); background:var(--panel); border:1px solid rgba(255,255,255,.12);
+  border-radius:16px; padding:24px 22px; box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.lbox h2{font-size:19px; margin-bottom:4px;}
+.lbox .sub{font-size:12.5px; color:var(--dim); margin-bottom:16px; line-height:1.6;}
+.lfield{margin-bottom:12px;}
+.lfield label{display:block; font-size:12px; color:var(--dim); margin-bottom:5px;}
+.lfield input{
+  width:100%; background:var(--panel2); border:1px solid rgba(255,255,255,.15); border-radius:9px;
+  color:var(--text); font-size:15px; padding:10px 12px; -webkit-user-select:text; user-select:text;
+}
+.lfield input:focus{outline:2px solid var(--gold); border-color:transparent;}
+#codeInput{letter-spacing:4px; text-transform:uppercase; font-weight:700; text-align:center;}
+.abtn{
+  width:100%; padding:13px 16px; border-radius:11px; border:none; cursor:pointer;
+  font-size:15px; font-weight:800; color:#fff; letter-spacing:.4px; box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.abtn:active{transform:translateY(1px);}
+.abtn:disabled{opacity:.4; cursor:default;}
+.abtn.gold{background:linear-gradient(#e8b64c,#c08c1e); color:#2d2005;}
+.abtn.green{background:linear-gradient(#4ce88a,#2ba05c); color:#08331a;}
+.abtn.blue{background:linear-gradient(#4c9be8,#2f6fb5);}
+.abtn.red{background:linear-gradient(#d95c5c,#b23a3a);}
+.abtn.ghost{background:var(--panel2); border:1px solid rgba(255,255,255,.15); color:var(--text); font-weight:600;}
+.btnrow{display:flex; gap:9px; margin-top:6px;}
+.btnrow .abtn{min-width:0;}
+.ldiv{display:flex; align-items:center; gap:10px; color:var(--dim); font-size:11px; margin:16px 0;}
+.ldiv::before,.ldiv::after{content:""; flex:1; height:1px; background:rgba(255,255,255,.1);}
+#lobbyNote{font-size:12px; color:var(--warn); margin-top:12px; line-height:1.6;}
+#waitList{display:flex; flex-direction:column; gap:7px; margin:14px 0;}
+.wrow{
+  display:flex; align-items:center; gap:10px; background:var(--panel2);
+  border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:9px 12px; font-size:13.5px;
+}
+.wrow .dot2{width:8px; height:8px; border-radius:50%; background:#666;}
+.wrow .dot2.on{background:var(--green);}
+.wrow .nm{font-weight:700; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.wrow .tag{font-size:10.5px; color:var(--gold); border:1px solid rgba(232,182,76,.4); padding:1px 7px; border-radius:8px;}
+#inviteBox{
+  background:rgba(232,182,76,.07); border:1px dashed rgba(232,182,76,.45); border-radius:11px;
+  padding:12px 14px; margin-bottom:14px;
+}
+#inviteBox .t{font-size:12px; color:var(--dim); margin-bottom:6px; line-height:1.55;}
+#inviteCode{font-size:26px; font-weight:800; letter-spacing:6px; color:var(--gold); text-align:center;
+  -webkit-user-select:text; user-select:text;}
+#stage{flex:1; position:relative; min-height:0; overflow:hidden;}
+#tableWrap{position:absolute; inset:0;}
+#table{
+  position:absolute; left:50%; top:45%; transform:translate(-50%,-50%);
+  width:min(80%,760px); aspect-ratio:1.75/1;
+  background:radial-gradient(ellipse at 50% 40%, #2a8a52 0%, var(--felt) 45%, var(--felt-dark) 100%);
+  border-radius:50%/50%;
+  box-shadow:0 0 0 12px var(--rail), 0 0 0 14px var(--rail-dark), 0 22px 56px rgba(0,0,0,.6), inset 0 0 55px rgba(0,0,0,.35);
+}
+#table::before{content:""; position:absolute; inset:9%; border-radius:50%/50%; border:2px solid rgba(255,255,255,.1);}
+#board{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); display:flex; gap:6px; min-height:64px; align-items:center;}
+#potArea{position:absolute; left:50%; top:63%; transform:translate(-50%,-50%);}
+#potChip{
+  display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.45); padding:4px 13px;
+  border-radius:18px; font-size:13px; font-weight:700; color:var(--gold); border:1px solid rgba(232,182,76,.35);
+}
+.dot{width:8px; height:8px; border-radius:50%; background:conic-gradient(#e8b64c,#b57f1e,#e8b64c); flex:0 0 auto;}
+#stateMsg{
+  position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); font-size:12.5px; color:rgba(255,255,255,.75);
+  background:rgba(0,0,0,.35); padding:4px 14px; border-radius:14px; white-space:nowrap; max-width:92%;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.card{
+  width:44px; height:62px; border-radius:6px; background:#f7f5ee; color:#222;
+  display:flex; flex-direction:column; justify-content:space-between; padding:4px 5px; font-weight:700;
+  box-shadow:0 3px 8px rgba(0,0,0,.45); animation:dealIn .25s ease-out;
+}
+@keyframes dealIn{from{transform:translateY(-12px) scale(.86); opacity:0;} to{transform:none; opacity:1;}}
+@media (prefers-reduced-motion: reduce){ .card{animation:none;} }
+.card .rk{font-size:15px; line-height:1;}
+.card .st{font-size:16px; line-height:1; align-self:flex-end;}
+.card.red{color:#c62b2b;}
+.card.back{background:repeating-linear-gradient(135deg,#2c4a8a 0 6px,#233b6e 6px 12px); border:3px solid #f0ede4;}
+.card.sm{width:30px; height:44px; padding:3px 4px; border-radius:5px;}
+.card.sm .rk{font-size:12px;} .card.sm .st{font-size:13px;}
+.card.win{outline:3px solid var(--gold); box-shadow:0 0 14px rgba(232,182,76,.8);}
+.card.dead{filter:brightness(.55);}
+.seat{position:absolute; width:104px; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:3px; z-index:5;}
+.seat.me{width:150px;}
+.seat .cards{display:flex; gap:4px; min-height:46px;}
+.seat.me .cards{min-height:64px;}
+.seat .plate{
+  width:100%; background:var(--panel); border:1px solid rgba(255,255,255,.12); border-radius:10px;
+  padding:5px 9px 6px; text-align:center; position:relative; box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+.seat.turn .plate{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,182,76,.55), 0 0 16px rgba(232,182,76,.35);}
+.seat .nm{font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.seat .ch{font-size:11px; color:var(--gold); font-weight:600; font-variant-numeric:tabular-nums;}
+.seat .status{
+  position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:700;
+  padding:2px 8px; border-radius:9px; white-space:nowrap; background:var(--panel2);
+  border:1px solid rgba(255,255,255,.2); display:none;
+}
+.seat .status.show{display:block;}
+.seat .status.fold{color:var(--dim);} .seat .status.allin{color:#ffd76e; border-color:#ffd76e;} .seat .status.act{color:#bfe3ff;}
+.seat.folded{opacity:.45;}
+.seat .betchip{
+  display:none; align-items:center; gap:4px; font-size:11px; font-weight:700; background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.2); padding:2px 8px; border-radius:11px; color:#ffe9a8;
+  font-variant-numeric:tabular-nums;
+}
+.seat .betchip.show{display:inline-flex;}
+.dbtn{
+  position:absolute; right:-8px; top:-8px; width:20px; height:20px; border-radius:50%; background:#f0ede4;
+  color:#222; font-size:10px; font-weight:800; display:none; align-items:center; justify-content:center;
+  box-shadow:0 2px 5px rgba(0,0,0,.5);
+}
+.dbtn.show{display:flex;}
+.seat .online{position:absolute; left:-6px; top:-6px; width:10px; height:10px; border-radius:50%; background:#666; border:2px solid var(--panel);}
+.seat .online.on{background:var(--green);}
+.seat .timer{height:3px; border-radius:2px; background:rgba(255,255,255,.12); width:100%; margin-top:4px; overflow:hidden; display:none;}
+.seat .timer.show{display:block;}
+.seat .timer i{display:block; height:100%; background:var(--gold); width:100%;}
+#actionBar{
+  flex:0 0 auto; display:flex; flex-direction:column; gap:7px; z-index:20;
+  background:rgba(0,0,0,.35); border-top:1px solid rgba(255,255,255,.07); min-height:84px; justify-content:center;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+}
+#actionMsg{text-align:center; font-size:12.5px; color:var(--dim); min-height:16px;}
+#actionMsg b{color:var(--text);}
+#raiseCtl{display:none; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap;}
+#raiseCtl.show{display:flex;}
+.qbtn{background:var(--panel2); border:1px solid rgba(255,255,255,.15); color:var(--text); font-size:12px; padding:8px 0; flex:1 1 21%; max-width:110px; border-radius:8px; cursor:pointer;}
+#raiseSlider{width:calc(100% - 128px); max-width:330px; height:34px; accent-color:var(--gold);}
+#raiseAmt{font-size:13px; font-weight:800; color:var(--gold); min-width:92px; text-align:center; background:rgba(0,0,0,.4); padding:5px 8px; border-radius:8px; font-variant-numeric:tabular-nums;}
+#btnRow{display:none; gap:8px; justify-content:center;}
+#btnRow.show{display:flex;}
+#btnRow .abtn{flex:1; max-width:220px; padding:13px 6px;}
+#hostRow{display:none; gap:8px; justify-content:center;}
+#hostRow.show{display:flex;}
+#hostRow .abtn{flex:0 1 260px;}
+#logPanel{
+  position:absolute; right:0; top:0; bottom:0; width:min(80vw,300px); background:rgba(16,19,26,.95);
+  border-left:1px solid rgba(255,255,255,.08); transform:translateX(100%); transition:transform .22s; z-index:40;
+  display:flex; flex-direction:column;
+}
+@media (prefers-reduced-motion: reduce){ #logPanel{transition:none;} }
+#logPanel.open{transform:none;}
+#logPanel header{padding:11px 14px; font-size:13px; font-weight:700; border-bottom:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between;}
+#logClose{cursor:pointer; color:var(--dim);}
+#logBody{flex:1; overflow-y:auto; padding:9px 14px; font-size:12px; line-height:1.7; color:#cdd6e4;}
+#sdBanner{
+  position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); z-index:25;
+  background:rgba(10,13,20,.94); border:1px solid rgba(232,182,76,.45); border-radius:14px;
+  padding:11px 15px; display:none; flex-direction:column; gap:5px; box-shadow:0 12px 40px rgba(0,0,0,.65);
+  max-width:min(92%,420px); cursor:pointer;
+}
+#sdBanner.show{display:flex;}
+#sdBanner .t{font-size:10.5px; color:var(--dim); text-align:center;}
+.sdrow{display:flex; align-items:center; gap:9px; font-size:12.5px; padding:3px 7px; border-radius:8px;}
+.sdrow.w{background:rgba(232,182,76,.14); border:1px solid rgba(232,182,76,.35);}
+.sdrow.w .hd{color:var(--gold); font-weight:800;}
+.sdrow.l{opacity:.6;}
+.sdrow .nm2{min-width:72px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sdrow .hd{margin-left:auto; font-weight:600; white-space:nowrap;}
+.mcard{display:inline-block; background:#f7f5ee; color:#222; border-radius:4px; padding:1px 4px; font-weight:800; font-size:12px; margin-right:2px;}
+.mcard.r{color:#c62b2b;}
+#toast{
+  position:absolute; left:50%; top:12%; transform:translate(-50%,-50%) scale(.94); z-index:60;
+  background:rgba(24,19,5,.95); border:1px solid var(--gold); color:var(--gold); font-weight:800; font-size:14px;
+  padding:10px 20px; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+#overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:100; display:none;
+  align-items:center; justify-content:center; padding:20px;
+}
+#overlay.show{display:flex;}
+#overlay .lbox{text-align:center;}
+@media (orientation:portrait) and (max-width:620px){
+  #table{top:42%; width:min(74%,340px); height:72%; aspect-ratio:auto;}
+  #board{top:42%; gap:4px; width:228px; flex-wrap:wrap; justify-content:center;}
+  #board .card{width:38px; height:54px;}
+  #potArea{top:56%;}
+  #stateMsg{top:8%; font-size:11px;}
+  .seat{width:92px;}
+  .seat.me{width:140px;}
+  .card.sm{width:26px; height:38px;}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <h1><span class="sp">♠</span> 홀덤 라운지</h1>
+  <span id="roomBadge" class="hiddenv"></span>
+  <span class="spacer"></span>
+  <span id="connDot" title="연결 상태"></span>
+  <button class="tbtn hiddenv" id="btnLog">📜 기록</button>
+  <button class="tbtn hiddenv" id="btnLeave">나가기</button>
+</div>
+
+<div id="lobby">
+  <div class="lbox" id="lobbyBox">
+    <h2>♠ 친구들과 온라인 홀덤</h2>
+    <div class="sub">방을 만들고 링크(또는 코드)를 보내면 친구가 바로 들어와요. 가입·로그인 없이, 최대 6명까지 한 테이블에서 플레이!</div>
+    <div class="lfield">
+      <label for="nickInput">닉네임</label>
+      <input id="nickInput" maxlength="10" placeholder="테이블에서 쓸 이름">
+    </div>
+    <button class="abtn gold" id="btnCreate">🂡 새 방 만들기</button>
+    <div class="ldiv">또는 코드로 입장</div>
+    <div class="lfield">
+      <label for="codeInput">방 코드</label>
+      <input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" autocomplete="off">
+    </div>
+    <button class="abtn blue" id="btnJoin">입장하기</button>
+    <div id="lobbyNote"></div>
+  </div>
+
+  <div class="lbox hiddenv" id="waitBox">
+    <h2>🪑 대기실</h2>
+    <div class="sub" id="waitSub">친구들이 들어오면 아래 목록에 나타나요.</div>
+    <div id="inviteBox">
+      <div class="t">아래 버튼으로 <b>초대 링크</b>를 복사해 친구에게 보내세요. 링크를 열면 코드가 자동 입력돼요.</div>
+      <div id="inviteCode"></div>
+      <div class="btnrow">
+        <button class="abtn ghost" id="btnCopyCode">코드 복사</button>
+        <button class="abtn ghost" id="btnCopyLink">초대 링크 복사</button>
+      </div>
+      <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:8px; min-height:15px; text-align:center;"></div>
+    </div>
+    <div id="waitList"></div>
+    <div class="btnrow">
+      <button class="abtn red" id="btnWaitLeave" style="flex:0 1 110px;">나가기</button>
+      <button class="abtn green hiddenv" id="btnStart">게임 시작</button>
+    </div>
+  </div>
+</div>
+
+<div id="stage" class="hiddenv">
+  <div id="tableWrap">
+    <div id="table">
+      <div id="stateMsg"></div>
+      <div id="board"></div>
+      <div id="potArea"><span id="potChip"><span class="dot"></span><span id="potVal">팟 0</span></span></div>
+    </div>
+    <div id="seats"></div>
+    <div id="sdBanner"></div>
+    <div id="toast"></div>
+  </div>
+  <div id="logPanel">
+    <header>핸드 기록 <span id="logClose">✕</span></header>
+    <div id="logBody"></div>
+  </div>
+</div>
+<div id="actionBar" class="hiddenv">
+  <div id="actionMsg"></div>
+  <div id="raiseCtl">
+    <button class="qbtn" data-q="min">최소</button>
+    <button class="qbtn" data-q="half">팟 1/2</button>
+    <button class="qbtn" data-q="pot">팟</button>
+    <button class="qbtn" data-q="allin">올인</button>
+    <input type="range" id="raiseSlider" min="0" max="100" value="0" aria-label="레이즈 금액">
+    <span id="raiseAmt"></span>
+  </div>
+  <div id="btnRow">
+    <button class="abtn red" id="btnFold">폴드</button>
+    <button class="abtn blue" id="btnCall">콜</button>
+    <button class="abtn green" id="btnRaise">레이즈</button>
+  </div>
+  <div id="hostRow">
+    <button class="abtn gold hiddenv" id="btnNext">다음 핸드 ▶</button>
+    <button class="abtn gold hiddenv" id="btnRestart">대기실로 (새 게임)</button>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="lbox">
+    <h2 id="ovTitle">연결이 끊겼어요</h2>
+    <div class="sub" id="ovDesc"></div>
+    <button class="abtn gold" id="ovBtn">로비로 돌아가기</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ==================== 공통 유틸 ==================== */
+const $ = id => document.getElementById(id);
+const fmt = n => (n|0).toLocaleString('ko-KR');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now();
+const SUITS = ['♠','♥','♦','♣'];
+const RANK_STR = {2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
+function makeDeck(){ const d=[]; for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s}); return d; }
+function shuffle(a){
+  const u32 = new Uint32Array(a.length); crypto.getRandomValues(u32);
+  for(let i=a.length-1;i>0;i--){ const j=u32[i]%(i+1); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function evaluate5(cards){
+  const rs = cards.map(c=>c.r).sort((a,b)=>b-a);
+  const flush = cards.every(c=>c.s===cards[0].s);
+  let straightHigh = 0;
+  const uniq = [...new Set(rs)];
+  if (uniq.length===5){
+    if (uniq[0]-uniq[4]===4) straightHigh = uniq[0];
+    else if (uniq[0]===14 && uniq[1]===5 && uniq[4]===2) straightHigh = 5;
+  }
+  const cnt = {}; rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+  const groups = Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a);
+  const shape = groups.map(r=>cnt[r]).join('');
+  let cat, tie;
+  if (flush && straightHigh){cat=8;tie=[straightHigh];}
+  else if (shape==='41'){cat=7;tie=groups;}
+  else if (shape==='32'){cat=6;tie=groups;}
+  else if (flush){cat=5;tie=rs;}
+  else if (straightHigh){cat=4;tie=[straightHigh];}
+  else if (shape==='311'){cat=3;tie=groups;}
+  else if (shape==='221'){cat=2;tie=groups;}
+  else if (shape==='2111'){cat=1;tie=groups;}
+  else {cat=0;tie=rs;}
+  let score=cat; for(let i=0;i<5;i++) score=score*15+(tie[i]||0);
+  return score;
+}
+const COMBO57=[];
+for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)for(let c=b+1;c<7;c++)for(let d=c+1;d<7;d++)for(let e=d+1;e<7;e++)COMBO57.push([a,b,c,d,e]);
+function evaluate7(cards){
+  if (cards.length===5) return evaluate5(cards);
+  let best=-1;
+  if (cards.length===6){
+    for(let k=0;k<6;k++){ const s=evaluate5(cards.filter((_,i)=>i!==k)); if(s>best)best=s; }
+    return best;
+  }
+  for (const idx of COMBO57){ const s=evaluate5(idx.map(i=>cards[i])); if(s>best)best=s; }
+  return best;
+}
+const CAT_NAMES=['하이카드','원 페어','투 페어','트리플','스트레이트','플러시','풀하우스','포카드','스트레이트 플러시'];
+function handName(score){
+  let s=score; for(let i=0;i<5;i++) s=Math.floor(s/15);
+  if (s===8){ let t=score; const a=[]; for(let i=0;i<5;i++){a.unshift(t%15); t=Math.floor(t/15);} if(a[0]===14) return '로얄 플러시'; }
+  return CAT_NAMES[s];
+}
+
+/* ==================== 전역 ==================== */
+const PFX='wjm-hl-';
+const TURN_MS=45000, NEXT_MS=7000;
+const CFG={startChips:10000, sb:50, bb:100};
+let peer=null, hostConn=null;      // 클라이언트: 방장과의 연결
+let members={};                     // 호스트: pid → {nick, conn(null=나), online}
+let joinOrder=[];                   // 호스트: 입장 순서
+let code=null, myPid=null, myName='', isHost=false;
+let st=null;                        // 게임 상태 (호스트 권위)
+let myHole=[], myHoleHand=0;
+let actQueue=Promise.resolve();
+let sendingAct=false;
+let reconnTries=0;
+
+function toast(msg, ms=2600){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), ms);
+}
+function note(msg){ $('lobbyNote').textContent=msg||''; }
+function cardEl(c, sm, extra){
+  const d=document.createElement('div');
+  if(!c){ d.className='card back'+(sm?' sm':''); return d; }
+  const red = c.s===1||c.s===2;
+  d.className='card'+(sm?' sm':'')+(red?' red':'')+(extra?' '+extra:'');
+  d.innerHTML=`<span class="rk">${RANK_STR[c.r]}</span><span class="st">${SUITS[c.s]}</span>`;
+  return d;
+}
+const mini = c => `<span class="mcard${(c.s===1||c.s===2)?' r':''}">${RANK_STR[c.r]}${SUITS[c.s]}</span>`;
+function newCode(){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const u=new Uint32Array(5); crypto.getRandomValues(u);
+  return [...u].map(x=>A[x%A.length]).join('');
+}
+function nick(){
+  const n=$('nickInput').value.trim().slice(0,10);
+  if(n){ try{ localStorage.setItem('hl-nick',n); }catch{} }
+  return n;
+}
+
+/* ==================== 부팅 ==================== */
+(function(){
+  const h=(location.hash||'').replace('#','').trim().toUpperCase();
+  if(/^[A-Z2-9]{5}$/.test(h)) $('codeInput').value=h;
+  try{ const s=localStorage.getItem('hl-nick'); if(s) $('nickInput').value=s; }catch{}
+  if (typeof Peer === 'undefined'){
+    note('⚠ 연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+    $('btnCreate').disabled=$('btnJoin').disabled=true;
+  }
+})();
+
+/* ==================== 호스트: 방 만들기 ==================== */
+$('btnCreate').onclick = () => {
+  myName=nick(); if(!myName){ note('닉네임을 입력해 주세요.'); return; }
+  note(''); $('btnCreate').disabled=true;
+  createRoom(0);
+};
+function createRoom(attempt){
+  if (attempt>3){ note('방을 만들지 못했어요. 잠시 후 다시 시도해 주세요.'); $('btnCreate').disabled=false; return; }
+  code=newCode();
+  peer=new Peer(PFX+code, {debug:0});
+  const fail = (why)=>{ try{ peer.destroy(); }catch{} createRoomRetry(attempt, why); };
+  let opened=false;
+  peer.on('open', ()=>{
+    opened=true; isHost=true; myPid=PFX+code;
+    members={}; joinOrder=[];
+    members[myPid]={nick:myName, conn:null, online:true};
+    joinOrder.push(myPid);
+    st={ v:1, status:'lobby', hostId:myPid, code, cfg:CFG, seats:[], log:['방이 만들어졌어요.'],
+         members:[], board:[], pot:0, handNo:0, dealerIdx:0 };
+    syncLobbyList();
+    peer.on('connection', c=>hostSetupConn(c));
+    enterRoom();
+    bcast();
+    $('connDot').classList.add('on');
+  });
+  peer.on('error', e=>{
+    if (opened && e.type==='peer-unavailable') return; // 클라이언트 쪽 오류 아님
+    if (!opened) fail(e.type);
+  });
+  peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch{} });
+}
+function createRoomRetry(attempt, why){
+  if (why==='unavailable-id') createRoom(attempt+1);   // 코드 충돌 → 새 코드
+  else { note('방을 만들지 못했어요 ('+why+'). 잠시 후 다시 시도해 주세요.'); $('btnCreate').disabled=false; }
+}
+function hostSetupConn(c){
+  c.on('data', m=>{ try{ hostOnMsg(c,m); }catch(e){ console.error(e); } });
+  const off=()=>{
+    const pid=c.peer;
+    if (members[pid]){ members[pid].online=false; members[pid].conn=null; syncLobbyList(); bcast(); }
+  };
+  c.on('close', off); c.on('error', off);
+}
+function uniqueNick(n){
+  const names=Object.values(members).map(m=>m.nick);
+  if(!names.includes(n)) return n;
+  for(let i=2;i<99;i++){ if(!names.includes(n+i)) return n+i; }
+  return n+Math.floor(Math.random()*100);
+}
+function hostOnMsg(c,m){
+  if (!m || typeof m!=='object') return;
+  const pid=c.peer;
+  if (m.t==='join'){
+    const n=String(m.nick||'플레이어').slice(0,10);
+    if (members[pid]){ members[pid].conn=c; members[pid].online=true; }
+    else {
+      // 재접속: 게임 중이고 같은 닉의 오프라인 자리가 있으면 그 자리로 복귀
+      const seat = st.status!=='lobby' && st.seats.find(p=>p.nick===n && (!members[p.uid] || !members[p.uid].online));
+      // 대기실에서 같은 닉의 오프라인 유령이 있으면 그 자리를 대체
+      const ghost = st.status==='lobby' && joinOrder.find(x=>members[x] && !members[x].online && members[x].nick===n);
+      if (seat){
+        const old=seat.uid;
+        delete members[old];
+        joinOrder=joinOrder.map(x=>x===old?pid:x);
+        remapUid(old,pid);
+        members[pid]={nick:n, conn:c, online:true};
+      } else if (ghost){
+        delete members[ghost];
+        joinOrder=joinOrder.map(x=>x===ghost?pid:x);
+        members[pid]={nick:n, conn:c, online:true};
+      } else {
+        members[pid]={nick:uniqueNick(n), conn:c, online:true};
+        joinOrder.push(pid);
+      }
+    }
+    syncLobbyList();
+    try{ c.send({t:'welcome', pid, nick:members[pid].nick, code}); }catch{}
+    sendHoleTo(pid);
+    bcast();
+    slogSave(`${members[pid].nick} 님 입장`);
+  }
+  else if (m.t==='act'){ queue(()=>hostApply(pid, m.act)); }
+  else if (m.t==='leave'){
+    if (st.status==='lobby'){ delete members[pid]; joinOrder=joinOrder.filter(x=>x!==pid); }
+    else if (members[pid]){ members[pid].online=false; }
+    syncLobbyList(); bcast();
+  }
+}
+function remapUid(oldU,newU){
+  st.seats.forEach(p=>{ if(p.uid===oldU) p.uid=newU; });
+  if (st.order) st.order=st.order.map(x=>x===oldU?newU:x);
+  if (st.needAct) st.needAct=st.needAct.map(x=>x===oldU?newU:x);
+  if (st.turnUid===oldU) st.turnUid=newU;
+  if (hostSecret && hostSecret.holes && hostSecret.holes[oldU]){
+    hostSecret.holes[newU]=hostSecret.holes[oldU]; delete hostSecret.holes[oldU];
+  }
+  if (st.result && st.result.winners) st.result.winners=st.result.winners.map(x=>x===oldU?newU:x);
+  if (st.result && st.result.reveal && st.result.reveal[oldU]){
+    st.result.reveal[newU]=st.result.reveal[oldU]; delete st.result.reveal[oldU];
+  }
+}
+function syncLobbyList(){
+  st.members=joinOrder.filter(p=>members[p]).map(p=>({pid:p, nick:members[p].nick, online:members[p].online, host:p===st.hostId}));
+  st.seats.forEach(p=>{ p.on = !!(members[p.uid] && members[p.uid].online); });
+}
+function slogSave(msg){ st.log=(st.log||[]).concat(msg).slice(-40); }
+
+/* 상태 브로드캐스트 (호스트) */
+function bcast(){
+  st.v++;
+  syncLobbyList();
+  const pub=st;
+  Object.values(members).forEach(mb=>{
+    if (mb.conn){ try{ mb.conn.send({t:'state', st:pub}); }catch{} }
+  });
+  onStateLocal();
+}
+function sendHoles(){
+  Object.keys(hostSecret.holes).forEach(sendHoleTo);
+}
+function sendHoleTo(pid){
+  if (!hostSecret || !hostSecret.holes || !hostSecret.holes[pid]) return;
+  if (pid===myPid){ myHole=hostSecret.holes[pid]; myHoleHand=st.handNo; return; }
+  const mb=members[pid];
+  if (mb && mb.conn){ try{ mb.conn.send({t:'hole', hand:st.handNo, cards:hostSecret.holes[pid]}); }catch{} }
+}
+
+/* ==================== 클라이언트: 입장 ==================== */
+$('btnJoin').onclick = () => {
+  myName=nick(); if(!myName){ note('닉네임을 입력해 주세요.'); return; }
+  const c=$('codeInput').value.trim().toUpperCase();
+  if(!/^[A-Z2-9]{5}$/.test(c)){ note('방 코드는 5자리예요. 예: KQ7MA'); return; }
+  note(''); $('btnJoin').disabled=true;
+  code=c; joinRoom();
+};
+function joinRoom(){
+  peer=new Peer({debug:0});
+  let opened=false;
+  const giveup=(msg)=>{ note(msg); $('btnJoin').disabled=false; try{ peer.destroy(); }catch{} };
+  peer.on('open', ()=>{
+    myPid=peer.id;
+    connectHost(false);
+  });
+  peer.on('error', e=>{
+    if (e.type==='peer-unavailable') giveup('그 코드의 방을 찾을 수 없어요. 방장이 방을 열어둔 상태인지 확인해 주세요.');
+    else if (!opened) giveup('연결에 실패했어요 ('+e.type+'). 잠시 후 다시 시도해 주세요.');
+  });
+  peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch{} });
+  function connectHost(isReconnect){
+    hostConn=peer.connect(PFX+code, {reliable:true});
+    const to=setTimeout(()=>{ if(!opened && !isReconnect) giveup('방장과 연결하지 못했어요. 코드를 확인하거나 잠시 후 다시 시도해 주세요.'); }, 10000);
+    hostConn.on('open', ()=>{
+      opened=true; clearTimeout(to); reconnTries=0;
+      $('connDot').classList.add('on');
+      hostConn.send({t:'join', nick:myName});
+      if(!st) enterRoom();
+    });
+    hostConn.on('data', m=>{ try{ clientOnMsg(m); }catch(e){ console.error(e); } });
+    const lost=()=>{
+      $('connDot').classList.remove('on');
+      if (reconnTries<4){ reconnTries++; setTimeout(()=>connectHost(true), 1500*reconnTries); }
+      else showOverlay('방장과 연결이 끊겼어요','방장이 페이지를 닫았거나 네트워크 문제일 수 있어요.');
+    };
+    hostConn.on('close', lost); hostConn.on('error', lost);
+  }
+  window.__reconnect = () => {};
+}
+function clientOnMsg(m){
+  if (!m || typeof m!=='object') return;
+  if (m.t==='welcome'){ myPid=m.pid; myName=m.nick; }
+  else if (m.t==='state'){
+    if (st && m.st.v < st.v) return;
+    st=m.st; onStateLocal();
+  }
+  else if (m.t==='hole'){ myHole=m.cards; myHoleHand=m.hand; renderTable(); }
+}
+function showOverlay(title, desc){
+  $('ovTitle').textContent=title; $('ovDesc').textContent=desc;
+  $('overlay').classList.add('show');
+}
+$('ovBtn').onclick=()=>{ location.hash=''; location.reload(); };
+
+/* ==================== 방 UI 공통 ==================== */
+function enterRoom(){
+  try{ history.replaceState(null,'','#'+code); }catch{}
+  $('roomBadge').textContent='방 '+code;
+  $('roomBadge').classList.remove('hiddenv');
+  $('btnLeave').classList.remove('hiddenv');
+  $('inviteCode').textContent=code;
+}
+$('btnLeave').onclick=$('btnWaitLeave').onclick=()=>{
+  try{ if(hostConn) hostConn.send({t:'leave'}); }catch{}
+  try{ if(peer) peer.destroy(); }catch{}
+  location.hash=''; location.reload();
+};
+$('btnCopyCode').onclick=()=>copyText(code,'코드를 복사했어요');
+$('btnCopyLink').onclick=()=>copyText(location.href.split('#')[0]+'#'+code,'초대 링크를 복사했어요 — 친구에게 보내세요!');
+function copyText(t,msg){
+  const done=()=>{ $('copyNote').textContent='✅ '+msg; setTimeout(()=>$('copyNote').textContent='',2600); };
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done).catch(()=>{ fb(t); done(); });
+  else { fb(t); done(); }
+  function fb(x){ const ta=document.createElement('textarea'); ta.value=x; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch{} ta.remove(); }
+}
+
+/* ==================== 상태 반영 ==================== */
+function onStateLocal(){
+  if (!st) return;
+  if (st.status==='lobby'){
+    $('lobbyBox').classList.add('hiddenv');
+    $('waitBox').classList.remove('hiddenv');
+    $('lobby').classList.remove('hiddenv');
+    $('stage').classList.add('hiddenv');
+    $('actionBar').classList.add('hiddenv');
+    $('btnLog').classList.add('hiddenv');
+    $('btnStart').classList.toggle('hiddenv', !isHost);
+    myHole=[]; myHoleHand=0;
+    renderWait();
+  } else {
+    $('lobby').classList.add('hiddenv');
+    $('stage').classList.remove('hiddenv');
+    $('actionBar').classList.remove('hiddenv');
+    $('btnLog').classList.remove('hiddenv');
+    renderTable();
+  }
+  if (isHost) hostTickEnsure();
+}
+function renderWait(){
+  const ms=st.members||[];
+  $('waitList').innerHTML = ms.map((m,i)=>`
+    <div class="wrow"><span class="dot2${m.online?' on':''}"></span>
+      <span class="nm">${esc(m.nick)}${m.pid===myPid?' (나)':''}</span>
+      ${m.host?'<span class="tag">방장</span>':''}
+      ${i>=6?'<span class="tag" style="color:var(--dim);border-color:rgba(255,255,255,.2)">대기</span>':''}</div>`).join('')
+    || '<div class="wrow"><span class="nm" style="color:var(--dim)">아직 아무도 없어요</span></div>';
+  $('waitSub').textContent=`${ms.length}명 입장 · ${ms.length>=2?'시작할 수 있어요!':'2명부터 시작할 수 있어요.'} (최대 6명)`;
+  $('btnStart').disabled = ms.length<2;
+}
+
+/* ==================== 호스트: 엔진 ==================== */
+let hostSecret=null;
+function queue(fn){ actQueue=actQueue.then(fn).catch(e=>console.error(e)); return actQueue; }
+function seatOf(uid){ return st.seats.find(p=>p.uid===uid); }
+$('btnStart').onclick=()=>{ if(isHost) queue(hostStartGame); };
+$('btnNext').onclick=()=>{ if(isHost) queue(hostAfterShowdown); };
+$('btnRestart').onclick=()=>{ if(isHost) queue(hostRestart); };
+
+async function hostStartGame(){
+  if (st.status!=='lobby') return;
+  const ids=joinOrder.filter(p=>members[p] && members[p].online).slice(0,6);
+  if (ids.length<2) return;
+  st.seats=ids.map(uid=>({
+    uid, nick:members[uid].nick, chips:st.cfg.startChips,
+    bet:0, totalBet:0, folded:true, allIn:false, inHand:false, out:false, on:true,
+  }));
+  st.status='playing'; st.handNo=0; st.dealerIdx=Math.floor(Math.random()*st.seats.length);
+  slogSave(`게임 시작! ${ids.length}명 · 시작 칩 ${fmt(st.cfg.startChips)} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}`);
+  await hostStartHand();
+}
+async function hostRestart(){
+  if (st.status!=='ended') return;
+  st.status='lobby'; st.result=null; st.board=[]; st.seats=[];
+  slogSave('대기실로 돌아갑니다.');
+  bcast();
+}
+async function hostStartHand(){
+  const live=st.seats.filter(p=>!p.out && p.chips>0);
+  if (live.length<2){ await hostGameOver(); return; }
+  st.handNo++;
+  st.status='playing';
+  st.board=[]; st.pot=0; st.street='preflop'; st.result=null;
+  st.seats.forEach(p=>{
+    p.bet=0; p.totalBet=0; p.allIn=false;
+    if (p.chips<=0) p.out=true;
+    p.inHand=!p.out && p.chips>0;
+    p.folded=!p.inHand;
+  });
+  const n6=st.seats.length;
+  for(let i=1;i<=n6;i++){ const k=(st.dealerIdx+i)%n6; if(st.seats[k].inHand){ st.dealerIdx=k; break; } }
+  st.order=st.seats.filter(p=>p.inHand).map(p=>p.uid);
+  const n=st.order.length;
+  const dIdx=st.order.indexOf(st.seats[st.dealerIdx].uid);
+  const sbIdx=n===2?dIdx:(dIdx+1)%n;
+  const bbIdx=(sbIdx+1)%n;
+  const post=(uid,amt,label)=>{
+    const p=seatOf(uid); const pay=Math.min(amt,p.chips);
+    p.chips-=pay; p.bet=pay; if(p.chips===0)p.allIn=true;
+    slogSave(`${p.nick} ${label} ${fmt(pay)}`);
+  };
+  slogSave(`— 핸드 #${st.handNo} · 딜러: ${st.seats[st.dealerIdx].nick} —`);
+  post(st.order[sbIdx], st.cfg.sb, 'SB');
+  post(st.order[bbIdx], st.cfg.bb, 'BB');
+  const deck=shuffle(makeDeck());
+  const holes={};
+  st.order.forEach(uid=>{ holes[uid]=[deck.pop(),deck.pop()]; });
+  hostSecret={deck, holes};
+  st.currentBet=st.cfg.bb; st.minRaiseTo=st.cfg.bb*2;
+  st.needAct=st.order.filter(uid=>!seatOf(uid).allIn);
+  st.ptr=bbIdx; st.dIdx=dIdx;
+  st.turnUid=nextToAct();
+  st.deadline=now()+TURN_MS;
+  sendHoles();
+  if (!st.turnUid){ await afterAction(); }
+  else bcast();
+}
+function nextToAct(){
+  const n=st.order.length;
+  for(let i=1;i<=n;i++){
+    const uid=st.order[(st.ptr+i)%n];
+    const p=seatOf(uid);
+    if (st.needAct.includes(uid) && !p.folded && !p.allIn) return uid;
+  }
+  return null;
+}
+const STREET_KO={preflop:'프리플랍',flop:'플랍',turn:'턴',river:'리버'};
+async function hostApply(uid, a){
+  if (!st || st.status!=='playing') return;
+  if (!a || a.seq!==st.v) return;
+  if (st.turnUid!==uid) return;
+  await applyAction(uid, a);
+}
+async function applyAction(uid, a){
+  const p=seatOf(uid); if(!p) return;
+  const toCall=st.currentBet-p.bet;
+  if (a.type==='fold'){
+    p.folded=true; slogSave(`${p.nick} 폴드`);
+    st.needAct=st.needAct.filter(x=>x!==uid);
+  } else if (a.type==='check' || (a.type==='call' && toCall<=0)){
+    slogSave(`${p.nick} 체크`);
+    st.needAct=st.needAct.filter(x=>x!==uid);
+  } else if (a.type==='call'){
+    const pay=Math.min(toCall,p.chips);
+    p.chips-=pay; p.bet+=pay;
+    if(p.chips===0){ p.allIn=true; slogSave(`${p.nick} 올인 콜 ${fmt(pay)}`); }
+    else slogSave(`${p.nick} 콜 ${fmt(pay)}`);
+    st.needAct=st.needAct.filter(x=>x!==uid);
+  } else if (a.type==='raise'){
+    let to=Math.min(a.to|0, p.bet+p.chips);
+    const isAllIn=to===p.bet+p.chips;
+    if (!isAllIn && to<st.minRaiseTo) to=st.minRaiseTo;
+    if (to<=st.currentBet){ return applyAction(uid,{type:'call'}); }
+    const pay=to-p.bet; p.chips-=pay; p.bet=to;
+    const isBet=st.currentBet===0;
+    st.minRaiseTo=to+Math.max(to-st.currentBet, st.cfg.bb);
+    st.currentBet=to;
+    st.needAct=st.order.filter(x=>{ const q=seatOf(x); return !q.folded && !q.allIn && x!==uid; });
+    if (p.chips===0){ p.allIn=true; slogSave(`${p.nick} 올인 ${fmt(to)}!`); }
+    else slogSave(`${p.nick} ${isBet?'벳':'레이즈'} ${fmt(to)}`);
+  } else return;
+  st.ptr=st.order.indexOf(uid);
+  await afterAction();
+}
+async function afterAction(){
+  const alive=st.order.map(seatOf).filter(p=>!p.folded);
+  if (alive.length===1){ await endByFold(alive[0]); return; }
+  const next=nextToAct();
+  if (next){ st.turnUid=next; st.deadline=now()+TURN_MS; bcast(); return; }
+  st.seats.forEach(p=>{ st.pot+=p.bet; p.totalBet+=p.bet; p.bet=0; });
+  if (st.street==='river'){ await showdown(); return; }
+  const canAct=alive.filter(p=>!p.allIn);
+  if (canAct.length<2){
+    while (st.board.length<5) st.board.push(hostSecret.deck.pop());
+    slogSave('[런아웃] 보드 공개');
+    await showdown(); return;
+  }
+  st.street=st.street==='preflop'?'flop':st.street==='flop'?'turn':'river';
+  st.board.push(hostSecret.deck.pop());
+  if (st.street==='flop'){ st.board.push(hostSecret.deck.pop()); st.board.push(hostSecret.deck.pop()); }
+  slogSave(`[${STREET_KO[st.street]}] ${st.board.map(c=>RANK_STR[c.r]+SUITS[c.s]).join(' ')}`);
+  st.currentBet=0; st.minRaiseTo=st.cfg.bb;
+  st.needAct=canAct.map(p=>p.uid);
+  st.ptr=st.dIdx;
+  st.turnUid=nextToAct();
+  st.deadline=now()+TURN_MS;
+  bcast();
+}
+async function endByFold(winner){
+  st.seats.forEach(p=>{ st.pot+=p.bet; p.totalBet+=p.bet; p.bet=0; });
+  winner.chips+=st.pot;
+  slogSave(`🏆 ${winner.nick} 승리 (+${fmt(st.pot)}) — 모두 폴드`);
+  st.result={ text:`${winner.nick} 님이 팟 ${fmt(st.pot)} 획득`, winners:[winner.uid], reveal:null };
+  st.pot=0; st.turnUid=null; st.status='showdown'; st.deadline=now()+NEXT_MS;
+  bcast();
+}
+async function showdown(){
+  const inH=st.order.map(seatOf);
+  const maxC=Math.max(...inH.map(p=>p.totalBet));
+  const withMax=inH.filter(p=>p.totalBet===maxC);
+  if (withMax.length===1){
+    const second=Math.max(0,...inH.filter(p=>p!==withMax[0]).map(p=>p.totalBet));
+    const refund=maxC-second;
+    if (refund>0){ withMax[0].chips+=refund; withMax[0].totalBet-=refund; st.pot-=refund; }
+  }
+  const show=inH.filter(p=>!p.folded);
+  const scores=new Map();
+  show.forEach(p=>scores.set(p, evaluate7((hostSecret.holes[p.uid]||[]).concat(st.board))));
+  const levels=[...new Set(inH.map(p=>p.totalBet).filter(v=>v>0))].sort((a,b)=>a-b);
+  let prev=0;
+  const winTotal=new Map();
+  for (const L of levels){
+    let amt=0;
+    inH.forEach(p=>{ amt+=Math.max(0,Math.min(p.totalBet,L)-prev); });
+    prev=L;
+    if (amt<=0) continue;
+    const elig=show.filter(p=>p.totalBet>=L);
+    if (!elig.length) continue;
+    const best=Math.max(...elig.map(p=>scores.get(p)));
+    const ws=elig.filter(p=>scores.get(p)===best);
+    const share=Math.floor(amt/ws.length); let rem=amt-share*ws.length;
+    ws.forEach(w=>{ const got=share+(rem>0?1:0); if(rem>0)rem--; w.chips+=got; winTotal.set(w,(winTotal.get(w)||0)+got); });
+  }
+  const reveal={};
+  show.forEach(p=>{ reveal[p.uid]={cards:hostSecret.holes[p.uid], name:handName(scores.get(p))}; });
+  const parts=[...winTotal.entries()].map(([w,amt])=>`${w.nick} +${fmt(amt)}`);
+  show.forEach(p=>slogSave(`${p.nick}: ${(hostSecret.holes[p.uid]||[]).map(c=>RANK_STR[c.r]+SUITS[c.s]).join(' ')} → ${handName(scores.get(p))}`));
+  slogSave(`🏆 ${parts.join(' · ')}`);
+  st.result={ text:parts.join(' · '), winners:[...winTotal.keys()].map(w=>w.uid), reveal };
+  st.pot=0; st.turnUid=null; st.status='showdown'; st.deadline=now()+NEXT_MS;
+  bcast();
+}
+async function hostAfterShowdown(){
+  if (st.status!=='showdown') return;
+  const live=st.seats.filter(p=>!p.out && p.chips>0);
+  if (live.length<2){ await hostGameOver(); return; }
+  await hostStartHand();
+}
+async function hostGameOver(){
+  const champ=st.seats.filter(p=>p.chips>0).sort((a,b)=>b.chips-a.chips)[0];
+  st.status='ended'; st.turnUid=null;
+  st.result={ text: champ?`👑 ${champ.nick} 최종 우승!`:'게임 종료', winners:champ?[champ.uid]:[], reveal:null };
+  slogSave(st.result.text);
+  bcast();
+}
+let hostTickStarted=false;
+function hostTickEnsure(){
+  if (hostTickStarted || !isHost) return;
+  hostTickStarted=true;
+  setInterval(()=>{
+    if (!st) return;
+    if (st.status==='playing' && st.turnUid && now()>st.deadline+1500){
+      queue(async ()=>{
+        if (st.status!=='playing' || now()<=st.deadline) return;
+        const p=seatOf(st.turnUid); if(!p) return;
+        const toCall=st.currentBet-p.bet;
+        slogSave(`⏰ ${p.nick} 시간 초과 — 자동 ${toCall>0?'폴드':'체크'}`);
+        await applyAction(st.turnUid,{type:toCall>0?'fold':'check'});
+      });
+    }
+    if (st.status==='showdown' && now()>st.deadline){ queue(hostAfterShowdown); }
+  },1000);
+}
+
+/* ==================== 액션 전송 ==================== */
+async function sendAct(act){
+  if (!st || st.turnUid!==myPid || st.status!=='playing' || sendingAct) return;
+  sendingAct=true; hideActs();
+  const payload={...act, seq:st.v};
+  if (isHost) await queue(()=>hostApply(myPid,payload));
+  else { try{ hostConn.send({t:'act', act:payload}); }catch{ toast('전송 실패 — 다시 시도해 주세요'); } }
+  sendingAct=false;
+  setTimeout(()=>{ if (st && st.status==='playing' && st.turnUid===myPid && !sendingAct) renderActions(); },4000);
+}
+$('btnFold').onclick=()=>sendAct({type:'fold'});
+$('btnCall').onclick=()=>sendAct({type:'call'});
+$('btnRaise').onclick=()=>sendAct({type:'raise', to:+$('raiseSlider').value});
+$('raiseSlider').oninput=updateRaiseLabel;
+document.querySelectorAll('.qbtn').forEach(b=>{
+  b.onclick=()=>{
+    const p=seatOf(myPid); if(!p) return;
+    const slider=$('raiseSlider');
+    const stackTo=p.bet+p.chips;
+    const potNow=st.pot+st.seats.reduce((s,q)=>s+q.bet,0);
+    const toCall=st.currentBet-p.bet;
+    let v;
+    if (b.dataset.q==='min') v=+slider.min;
+    else if (b.dataset.q==='half') v=st.currentBet+Math.round((potNow+toCall)/2);
+    else if (b.dataset.q==='pot') v=st.currentBet+potNow+toCall;
+    else v=stackTo;
+    slider.value=Math.max(+slider.min, Math.min(stackTo, Math.round(v/10)*10));
+    updateRaiseLabel();
+  };
+});
+function updateRaiseLabel(){
+  const p=seatOf(myPid); if(!p) return;
+  const v=+$('raiseSlider').value, stackTo=p.bet+p.chips;
+  $('raiseAmt').textContent=fmt(v);
+  $('btnRaise').textContent = v>=stackTo ? '올인 '+fmt(v) : (st.currentBet===0?'벳 '+fmt(v):'레이즈 '+fmt(v));
+}
+function hideActs(){ $('btnRow').classList.remove('show'); $('raiseCtl').classList.remove('show'); }
+function renderActions(){
+  const p=seatOf(myPid);
+  const myTurn=st.status==='playing' && st.turnUid===myPid && p && !p.folded;
+  if (!myTurn){
+    hideActs();
+    if (st.status==='playing'){
+      const t=st.turnUid && seatOf(st.turnUid);
+      $('actionMsg').innerHTML = p && p.folded ? '폴드했어요 — 다음 핸드를 기다리는 중'
+        : p ? (t?`<b>${esc(t.nick)}</b> 님의 차례예요…`:'') : '👀 관전 중 — 다음 게임부터 참여할 수 있어요';
+    }
+    else if (st.status==='showdown') $('actionMsg').textContent='다음 핸드 준비 중…';
+    else if (st.status==='ended') $('actionMsg').textContent='게임이 끝났어요.';
+    $('btnNext').classList.toggle('hiddenv', !(isHost && st.status==='showdown'));
+    $('btnRestart').classList.toggle('hiddenv', !(isHost && st.status==='ended'));
+    $('hostRow').classList.toggle('show', isHost && (st.status==='showdown'||st.status==='ended'));
+    return;
+  }
+  $('hostRow').classList.remove('show');
+  const toCall=st.currentBet-p.bet;
+  const stackTo=p.bet+p.chips;
+  const canRaise=stackTo>st.currentBet;
+  $('actionMsg').innerHTML = toCall>0
+    ? `내 차례! 콜 하려면 <b>${fmt(Math.min(toCall,p.chips))}</b> 필요 · 내 칩 ${fmt(p.chips)}`
+    : `내 차례! 체크 가능 · 내 칩 ${fmt(p.chips)}`;
+  $('btnCall').textContent = toCall<=0?'체크':(toCall>=p.chips?'올인 콜 '+fmt(p.chips):'콜 '+fmt(toCall));
+  $('btnRaise').classList.toggle('hiddenv', !canRaise);
+  if (canRaise){
+    const slider=$('raiseSlider');
+    slider.min=Math.min(st.minRaiseTo,stackTo); slider.max=stackTo; slider.step=10;
+    slider.value=slider.min;
+    $('raiseCtl').classList.add('show');
+    updateRaiseLabel();
+  } else $('raiseCtl').classList.remove('show');
+  $('btnRow').classList.add('show');
+}
+
+/* ==================== 테이블 렌더링 ==================== */
+const LAYOUTS={
+  1:[{x:50,y:86}],
+  2:[{x:50,y:86},{x:50,y:13}],
+  3:[{x:50,y:86},{x:19,y:22},{x:81,y:22}],
+  4:[{x:50,y:86},{x:12,y:45},{x:50,y:12},{x:88,y:45}],
+  5:[{x:50,y:86},{x:12,y:62},{x:22,y:15},{x:78,y:15},{x:88,y:62}],
+  6:[{x:50,y:86},{x:11,y:64},{x:14,y:19},{x:50,y:10},{x:86,y:19},{x:89,y:64}],
+};
+let seatEls={}, lastNotice='';
+function renderTable(){
+  if (!st || st.status==='lobby') return;
+  const seats=st.seats||[];
+  const n=seats.length;
+  const myIdx=seats.findIndex(p=>p.uid===myPid);
+  const lay=LAYOUTS[n]||LAYOUTS[6];
+  const wrap=$('seats');
+  const want=new Set(seats.map(p=>p.uid));
+  Object.keys(seatEls).forEach(uid=>{ if(!want.has(uid)){ seatEls[uid].remove(); delete seatEls[uid]; } });
+  seats.forEach((p,i)=>{
+    let el=seatEls[p.uid];
+    if (!el){
+      el=document.createElement('div');
+      el.innerHTML=`<div class="cards"></div><span class="betchip"><span class="dot"></span><span class="bv"></span></span>
+        <div class="plate"><div class="status"></div><div class="nm"></div><div class="ch"></div>
+        <div class="dbtn">D</div><span class="online"></span><div class="timer"><i></i></div></div>`;
+      wrap.appendChild(el); seatEls[p.uid]=el;
+    }
+    const slot=lay[myIdx>=0?(i-myIdx+n)%n:i];
+    el.className='seat'+(p.uid===myPid?' me':'')+(p.inHand&&p.folded?' folded':'')+(st.turnUid===p.uid&&st.status==='playing'?' turn':'');
+    el.style.left=slot.x+'%'; el.style.top=slot.y+'%';
+    el.querySelector('.nm').textContent=(p.uid===myPid?'🙂 ':'')+p.nick;
+    el.querySelector('.ch').textContent=p.out?'탈락':fmt(p.chips);
+    const bc=el.querySelector('.betchip');
+    bc.classList.toggle('show', p.bet>0);
+    el.querySelector('.bv').textContent=fmt(p.bet);
+    el.querySelector('.dbtn').classList.toggle('show', st.seats[st.dealerIdx]===p && p.inHand);
+    const stEl=el.querySelector('.status');
+    if (p.inHand && p.folded){ stEl.className='status show fold'; stEl.textContent='폴드'; }
+    else if (p.allIn){ stEl.className='status show allin'; stEl.textContent='올인'; }
+    else if (st.result && st.result.winners && st.result.winners.includes(p.uid)){ stEl.className='status show allin'; stEl.textContent='승리!'; }
+    else stEl.className='status';
+    const cd=el.querySelector('.cards');
+    const rev=st.result && st.result.reveal && st.result.reveal[p.uid];
+    let key='';
+    if (p.inHand && !p.folded){
+      if (p.uid===myPid && myHoleHand===st.handNo && myHole.length) key='me'+st.handNo+myHole.map(c=>c.r+'_'+c.s).join();
+      else if (rev) key='rv'+st.handNo+rev.cards.map(c=>c.r+'_'+c.s).join();
+      else key='bk'+st.handNo;
+    }
+    if (cd.dataset.key!==key){
+      cd.dataset.key=key; cd.innerHTML='';
+      if (key.startsWith('me')) myHole.forEach(c=>cd.appendChild(cardEl(c,false)));
+      else if (key.startsWith('rv')) rev.cards.forEach(c=>{
+        cd.appendChild(cardEl(c,true, st.result.winners.includes(p.uid)?'win':'dead'));
+      });
+      else if (key){ cd.appendChild(cardEl(null,true)); cd.appendChild(cardEl(null,true)); }
+    }
+    el.querySelector('.online').classList.toggle('on', !!p.on);
+    el.querySelector('.timer').classList.toggle('show', st.status==='playing' && st.turnUid===p.uid);
+  });
+  const b=$('board');
+  const bKey=(st.board||[]).map(c=>c.r+'_'+c.s).join(',')+'#'+st.handNo;
+  if (b.dataset.key!==bKey){ b.dataset.key=bKey; b.innerHTML=''; (st.board||[]).forEach(c=>b.appendChild(cardEl(c,false))); }
+  const potShow=(st.pot||0)+seats.reduce((s,p)=>s+(p.bet||0),0);
+  $('potVal').textContent='팟 '+fmt(potShow);
+  $('potChip').style.visibility=potShow>0?'visible':'hidden';
+  const spec=myIdx<0?' · 관전 중':'';
+  $('stateMsg').textContent =
+    st.status==='playing' ? `핸드 #${st.handNo} · ${STREET_KO[st.street]||''} · 블라인드 ${fmt(st.cfg.sb)}/${fmt(st.cfg.bb)}${spec}`
+    : st.status==='showdown' ? (st.result?st.result.text:'')
+    : st.status==='ended' ? (st.result?st.result.text:'게임 종료') : '';
+  const sd=$('sdBanner');
+  if (st.status==='showdown' && st.result && st.result.reveal){
+    const rows=Object.entries(st.result.reveal).map(([uid,r])=>{
+      const p=seatOf(uid); const win=st.result.winners.includes(uid);
+      return `<div class="sdrow ${win?'w':'l'}"><span class="nm2">${win?'🏆 ':''}${esc(p?p.nick:'?')}</span>
+        <span>${r.cards.map(mini).join('')}</span><span class="hd">${esc(r.name)}</span></div>`;
+    }).join('');
+    sd.innerHTML='<div class="t">쇼다운 결과 (탭해서 닫기)</div>'+rows;
+    sd.classList.add('show');
+  } else if (st.status!=='showdown') sd.classList.remove('show');
+  $('logBody').innerHTML=(st.log||[]).map(esc).join('<br>');
+  $('logBody').scrollTop=1e9;
+  renderActions();
+  if (st.status==='ended' && st.result && st.result.text!==lastNotice){
+    lastNotice=st.result.text; toast(st.result.text,4000);
+  }
+}
+$('sdBanner').onclick=()=>$('sdBanner').classList.remove('show');
+$('btnLog').onclick=()=>$('logPanel').classList.toggle('open');
+$('logClose').onclick=()=>$('logPanel').classList.remove('open');
+setInterval(()=>{
+  if (!st || st.status!=='playing' || !st.turnUid) return;
+  const el=seatEls[st.turnUid]; if(!el) return;
+  const i=el.querySelector('.timer i');
+  i.style.width=Math.min(100, Math.max(0, st.deadline-now())/TURN_MS*100)+'%';
+},400);
+</script>
+</body>
+</html>
